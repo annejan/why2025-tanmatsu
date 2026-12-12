@@ -46,6 +46,7 @@ APPS = {
     "com.annejan.openxcom": ("apps/tanmatsu-xcom", "build/why2025-release/application.bin", []),
     "com.annejan.keen": ("apps/tanmatsu-keen", "build/why2025-release/application.bin", []),
     "com.annejan.dethrace": ("apps/tanmatsu-dethrace", "build/why2025-release/application.bin", []),
+    "com.annejan.tic80": ("apps/tanmatsu-tic80/src/system/tanmatsu", "project/build/why2025/tic80.bin", []),
 }
 
 
@@ -61,6 +62,8 @@ def badgelink(*args, tries=4):
 def stage(slug, folder, binary, extra, out):
     """The app's folder as the launcher wants it: one why2025 entry, its executable next to it."""
     meta_dir = ROOT / folder / "metadata"
+    if not meta_dir.exists():  # TIC-80 keeps it in appfs/
+        meta_dir = ROOT / folder / "appfs"
     meta = json.loads((meta_dir / "metadata.json").read_text())
     entries = meta["application"]
     app = dict(next((e for e in entries if "why2025" in [t.lower() for t in e.get("targets", [])]), entries[0]))

@@ -22,6 +22,7 @@ __pycache__/
 /apps/*
 !/apps/why-sshterm/
 !/apps/tanmatsu-supaplex
+!/apps/tanmatsu-tic80
 !/apps/why-comicchat/
 /apps/why-comicchat/sdkconfig_*
 !/apps/why-fahrplan/

@@ -16,3 +16,7 @@
 	path = apps/tanmatsu-port-kit
 	url = https://github.com/sebastius/tanmatsu-port-kit.git
 	branch = auto-rotation
+[submodule "apps/tanmatsu-tic80"]
+	path = apps/tanmatsu-tic80
+	url = https://github.com/sebastius/TIC-80.git
+	branch = why2025

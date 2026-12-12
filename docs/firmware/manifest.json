@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
   "launcher": "d18c124",
-  "repo": "cbc9f7a",
+  "repo": "4f5f2ad",
   "parts": {
     "p4": [
       {
@@ -362,6 +362,16 @@
       "file": "apps/com.annejan.dethrace.bin",
       "size": 1768912,
       "md5": "e08a4339fa53aee6fb5e56b1c2aefeb0"
+    },
+    {
+      "slug": "com.annejan.tic80",
+      "title": "TIC-80",
+      "version": "1.5.55-dev",
+      "revision": 1,
+      "description": "Fantasy computer for making, playing and sharing tiny games. Fn+arrows moves the pointer, Fn+Esc leaves.",
+      "file": "apps/com.annejan.tic80.bin",
+      "size": 1937296,
+      "md5": "14317ff454261b44f52759a977403b01"
     }
   ],
   "ota": {
