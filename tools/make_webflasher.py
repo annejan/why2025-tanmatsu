@@ -173,14 +173,17 @@ def appfs_image():
         entries = meta["application"]
         app = next((e for e in entries if "why2025" in [t.lower() for t in e.get("targets", [])]), entries[0])
         version = app.get("revision", 1)
-        dst = OUT / "apps" / f"{slug}.bin"
+        sd = sd_files(park, slug)
+        # The binary sits in the app's SD folder (docs/firmware/sd/<slug>/), which is also the data of the
+        # repository below: one copy serves the flasher, the SD install and the launcher's repository client.
+        rel = f"sd/{slug}/{sd['exe']}" if sd else f"apps/{slug}.bin"
+        dst = OUT / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
         entry = {"slug": slug, "title": title, "version": meta.get("version", ""), "revision": version,
-                 "description": meta.get("description", ""), "file": f"apps/{slug}.bin", "size": len(data),
+                 "description": meta.get("description", ""), "file": rel, "size": len(data),
                  "md5": hashlib.md5(data).hexdigest(),
                  "category": CATEGORIES.get(slug, "Games" if slug.startswith("com.annejan.") else "Tools")}
-        sd = sd_files(park, slug)
         if sd:
             sd["extras"] = [{"file": f, "folder": d} for f, d in SD_EXTRAS.get(slug, [])]
             entry["sd"] = sd
@@ -192,6 +195,45 @@ def appfs_image():
     end = len(data.rstrip(b"\xff"))
     end = (end + 4095) // 4096 * 4096
     return data[:end], apps
+
+
+# The launcher's repository client (main/repository_client.c) as static files on GitHub Pages. The WHY2025
+# launcher's default server is SITE, base URI REPO_URI. Pages ignores the query strings the client adds, so
+# /projects?category=... answers every project and the launcher filters by category itself.
+SITE = "https://sebastius.github.io"
+PAGES_ROOT = "/why2025-tanmatsu/firmware"
+REPO_URI = PAGES_ROOT + "/repo/v1"
+
+
+def repository(apps):
+    v1 = OUT / "repo" / "v1"
+    (v1 / "projects").mkdir(parents=True, exist_ok=True)
+    (v1 / "information").write_text(json.dumps({"data_path": PAGES_ROOT + "/sd",
+                                                 "version": int(datetime.datetime.now().timestamp())}))
+    cats = [c for c in CATEGORY_ORDER if any(a["category"] == c for a in apps)]
+    (v1 / "categories").write_text(json.dumps([c.lower() for c in cats]))
+    listing = []
+    for a in apps:
+        if "sd" not in a:
+            continue
+        meta = json.loads((OUT / "sd" / a["slug"] / "metadata.json").read_text())
+        meta["categories"] = [a["category"].lower()]
+        data = []
+        for x in a["sd"].get("extras", []):  # files from this site, e.g. ScummVM's engines
+            size = (OUT / x["file"]).stat().st_size
+            data.append({"id": pathlib.Path(x["file"]).stem, "title": "Engines for this badge (needed)" if "scummvm" in x["file"] else "Needed: " + pathlib.Path(x["file"]).name,
+                         "url": SITE + PAGES_ROOT + "/" + x["file"], "size": size, "unpack_to": x["folder"],
+                         "required": True})
+        for d in a.get("data", []):
+            data.append({"id": d["id"], "title": d["title"], "url": d["url"], "size": d["size"], "unpack_to": "",
+                         "folder": d["folder"], "licence": d["licence"]})
+        if data:
+            meta["gamedata"] = data  # read by the WHY2025 launcher's project page; other clients ignore it
+        (v1 / "projects" / a["slug"]).write_text(json.dumps(meta))
+        listing.append({"slug": a["slug"], "project": meta})
+    # /projects?... is answered by GitHub Pages' redirect to projects/ and its index.html
+    (v1 / "projects" / "index.html").write_text(json.dumps(listing))
+    print("wrote", v1, len(listing), "projects")
 
 
 def fat_image():
@@ -275,6 +317,7 @@ def main():
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(launcher)
     manifest["ota"] = {"file": "ota/why2025-stable.bin", "version": version}
+    repository(manifest["apps"])
     print("wrote", dst, version)
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("wrote", OUT / "manifest.json")
