@@ -80,7 +80,7 @@ set(ESP32S3_BSP_REQUIREMENTS
 
 set(BSP_REQUIRES ${COMMON_BSP_REQUIREMENTS})
 if(BSP_TARGET STREQUAL "why2025")
-    list(APPEND BSP_REQUIRES nvs_flash esp_timer)
+    list(APPEND BSP_REQUIRES nvs_flash esp_timer espressif__usb espressif__usb_host_uac)
 endif()
 
 if("${IDF_TARGET}" STREQUAL "esp32")
@@ -135,6 +135,11 @@ if(BSP_TARGET STREQUAL "why2025")
     # The WHY2025 amplifier has no volume control: the BSP scales what apps write to its I2S channel
     # (targets/why2025/badge_bsp_audio.c), without the apps having to change.
     target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=i2s_channel_write")
+    # Headphones on a USB audio device (targets/why2025/badge_bsp_usb_audio.c): apps with USB input share the
+    # BSP's USB host when it installed one first.
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=usb_host_install" "-Wl,--wrap=usb_host_uninstall"
+                          "-Wl,--wrap=usb_host_lib_handle_events" "-Wl,--wrap=usb_host_device_free_all"
+                          "-Wl,--wrap=usb_host_client_register" "-Wl,--wrap=usb_dwc_hal_core_soft_reset")
 endif()
 
 include(package_manager)

@@ -15,7 +15,12 @@ static bool       usb_host_enabled;
 // the bottom USB-C port to the P4's high-speed USB, so a USB mouse, keyboard or gamepad works with the apps' USB host
 // code. Switched off, the port goes back to the C6. There is no 5 V output: the port's VBUS is the charger input,
 // which has 5 V only while the side port is plugged into USB power (diode D1); otherwise a powered hub is needed.
+bool why2025_usb_audio_owns_port(void);  // badge_bsp_usb_audio.c
+
 esp_err_t bsp_power_set_usb_host_boost_enabled(bool enable) {
+    if (!enable && why2025_usb_audio_owns_port()) {
+        return ESP_OK;  // headphones on USB: the port stays with the P4
+    }
     gpio_config_t io = {.pin_bit_mask = 1ULL << BSP_USB_SEL_PIN, .mode = GPIO_MODE_OUTPUT};
     esp_err_t     res = gpio_config(&io);
     if (res != ESP_OK) return res;

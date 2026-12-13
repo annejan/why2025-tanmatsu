@@ -1,0 +1,27 @@
+{
+  "name": "DOS",
+  "description": "A 386 PC emulator (tiny386, via tab5-pc) that boots FreeDOS from disk images on the SD card. Big disk images: copy them over WiFi with SD Fetch.",
+  "categories": [
+    "emulator"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Sebastian, tab5-pc by Yejun Yang",
+  "license_type": "MIT",
+  "application": [
+    {
+      "targets": [
+        "why2025"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "pc-why2025.bin"
+    }
+  ],
+  "license_file": "LICENSE"
+}

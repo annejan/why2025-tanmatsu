@@ -53,3 +53,4 @@ __pycache__/
 !/apps/why-mmbasic/
 /apps/why-mmbasic/sdkconfig_*
 /gamedata/
+/.wifi_apps/

@@ -14,6 +14,14 @@ dependencies:
     version: =1.2.0~3
   espressif/led_strip:
     version: =3.0.3
+  espressif/usb:
+    rules:
+    - if: target == esp32p4
+    version: ^1.6.1
+  espressif/usb_host_uac:
+    rules:
+    - if: target == esp32p4
+    version: ^1.5.1
   idf: '>=5.5.1'
   nicolaielectronics/bmi270:
     version: =1.0.1

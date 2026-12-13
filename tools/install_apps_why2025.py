@@ -22,6 +22,7 @@ PORT = "/dev/ttyUSB0"
 APPFS_OFFSET = 0x420000  # partition_tables/esp32p4-16mb.csv of the launcher
 APPFS_SIZE = 8192 * 1024
 SECTOR = 4096
+PAGES = APPFS_SIZE // (64 * 1024) - 1  # data pages: the first 64 KB holds the metadata
 CACHE = ROOT / "tools/.appfs_cache.bin"
 
 spec = importlib.util.spec_from_file_location(
@@ -84,6 +85,16 @@ def main(entries):
     with tempfile.TemporaryDirectory() as tmp:
         old = read_partition(tmp)
         fs = appfs.AppFS(old)
+        # appfs.py assumes 255 pages (16 MB); this partition has PAGES. Entries past it may read as free, and
+        # appfs.py would then write a file there: past the end of AppFS, into the FAT partition (/int). That
+        # happened twice. Hide those entries as illegal while files are added and restore them afterwards.
+        meta = fs.get_metadata()
+        beyond = {i: meta.pageInfo[i].serialize() for i in range(PAGES, appfs.APPFS_PAGES)}
+        for i in beyond:
+            page = appfs.AppFSPageInfo()
+            page.set_used(appfs.APPFS_ILLEGAL)
+            meta.set_page(i, page)
+        fs.set_metadata(meta)
         for entry in entries:
             if entry.startswith("-"):
                 print(("removed " if delete_file(fs, entry[1:]) else "not installed: ") + entry[1:])
@@ -96,10 +107,19 @@ def main(entries):
             fs.create_file(slug, title or slug, 1, data)
             print(f"added {slug} ({len(data) // 1024} KB)")
         meta = fs.get_metadata()
-        print("AppFS:", meta.get_free() // 1024, "KB free of", meta.get_size() // 1024, "KB")
+        free = meta.get_free()
+        for i, raw in beyond.items():
+            meta.set_page(i, appfs.AppFSPageInfo(raw))
+        fs.set_metadata(meta)
+        print("AppFS:", free // 1024, "KB free of", PAGES * appfs.APPFS_SECTOR_SIZE // 1024, "KB")
         new = bytes(fs.get_data())
+        if len(new) != APPFS_SIZE:
+            sys.exit(f"Refusing to write: the AppFS image is {len(new)} bytes, not {APPFS_SIZE}")
         regions = changed_regions(old, new)
         args = []
+        for off, chunk in regions:
+            if off + len(chunk) > APPFS_SIZE:
+                sys.exit(f"Refusing to write past the end of AppFS: {hex(APPFS_OFFSET + off + len(chunk))}")
         for i, (off, chunk) in enumerate(regions):
             f = pathlib.Path(tmp) / f"part{i}.bin"
             f.write_bytes(chunk)

@@ -26,7 +26,7 @@
 #include "ui.h"
 
 #define LIST_PATH "/sd/fetch/fetch.txt"
-#define MAX_ITEMS 64
+#define MAX_ITEMS 1024  // in PSRAM: 64 KB
 #define BUF_SIZE  (64 * 1024)
 
 static const char* TAG = "fetch";
@@ -41,7 +41,7 @@ typedef struct {
     char     note[48];
 } item_t;
 
-static item_t items[MAX_ITEMS];
+static item_t* items;
 static int    item_count;
 
 static const char* status_text(void) { return net_status(); }
@@ -49,6 +49,11 @@ static const char* status_text(void) { return net_status(); }
 static bool load_list(void) {
     FILE* f = fopen(LIST_PATH, "r");
     if (!f) return false;
+    items = heap_caps_calloc(MAX_ITEMS, sizeof(item_t), MALLOC_CAP_SPIRAM);
+    if (!items) {
+        fclose(f);
+        return false;
+    }
     char line[512];
     while (item_count < MAX_ITEMS && fgets(line, sizeof(line), f)) {
         char* hash = strchr(line, '#');
@@ -92,8 +97,12 @@ static void draw(int current, uint64_t done, uint64_t total, int64_t started) {
     const theme_t* t        = ui_theme();
     const char*    hints[6] = {finished ? "Quit" : "Stop", NULL, NULL, NULL, NULL, finished ? "Settings" : NULL};
     ui_frame("SD Fetch", hints, NULL);
-    int y = UI_HEADER_H + 16;
-    for (int i = 0; i < item_count; i++) {
+    int y     = UI_HEADER_H + 16;
+    int rows  = (GFX_H - 120 - y) / 20 + 1;
+    int first = current - rows / 2;  // keep the file being fetched in view
+    if (first > item_count - rows) first = item_count - rows;
+    if (first < 0) first = 0;
+    for (int i = first; i < item_count; i++) {
         static const char* mark[] = {" ", "ok", "ok", "!", "x"};
         const char*        name   = strrchr(items[i].path, '/');
         char               line[160];

@@ -63,3 +63,5 @@ CONFIG_FREERTOS_TIMER_TASK_STACK_DEPTH=4096
 # netif->state. The WireGuard netif uses ->state for itself; without this
 # esp_netif's netif callback reads it as an esp_netif_t* and crashes.
 CONFIG_LWIP_PPP_SUPPORT=y
+CONFIG_UAC_NUM_ISOC_URBS=4
+CONFIG_UAC_NUM_PACKETS_PER_URB=8

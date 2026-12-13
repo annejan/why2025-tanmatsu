@@ -47,6 +47,7 @@ APPS = {
     "com.annejan.openxcom": ("apps/tanmatsu-xcom", "build/why2025-release/application.bin", []),
     "com.annejan.keen": ("apps/tanmatsu-keen", "build/why2025-release/application.bin", []),
     "com.annejan.dethrace": ("apps/tanmatsu-dethrace", "build/why2025-release/application.bin", []),
+    "com.github.sebastius.pc": ("apps/why-pc", "build/why2025/application.bin", []),
     "com.annejan.tic80": ("apps/tanmatsu-tic80/src/system/tanmatsu", "project/build/why2025/tic80.bin", []),
 }
 

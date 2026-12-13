@@ -35,6 +35,8 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 #include "why2025_hardware.h"
+#include "why2025_usb_audio.h"
+#include "bsp/audio_output.h"
 
 static char const TAG[] = "BSP audio";
 
@@ -43,6 +45,7 @@ static char const TAG[] = "BSP audio";
 #define MASTER_STEP       5
 #define NVS_NAMESPACE     "bsp_audio"
 #define NVS_KEY_MASTER    "master"
+#define NVS_KEY_OUTPUT    "output"
 #define AMP_IDLE_US       (1000 * 1000)
 #define SAVE_DELAY_US     (2000 * 1000)
 #define BEEP_IDLE_US      (300 * 1000)
@@ -58,6 +61,7 @@ static esp_timer_handle_t save_timer   = NULL;
 static TaskHandle_t       beep_task    = NULL;
 static uint32_t           sample_rate  = DEFAULT_RATE;
 static uint8_t            master       = DEFAULT_MASTER;
+static uint8_t            output       = BSP_AUDIO_OUTPUT_SPEAKER;
 static float              app_volume   = 100.0f;
 static volatile int32_t   gain_q15     = 0;      // master x app, 32768 = unity
 static volatile bool      amp_allowed  = true;   // bsp_audio_set_amplifier()
@@ -66,10 +70,14 @@ static volatile int64_t   last_write   = 0;      // last write by an app, esp_ti
 static i2s_data_bit_width_t data_width = I2S_DATA_BIT_WIDTH_16BIT;
 static i2s_slot_mode_t      slot_mode  = I2S_SLOT_MODE_STEREO;
 
+static volatile int32_t usb_gain_q15 = 32768;  // headphones on USB: the app's volume only (master: on the device)
+
 static void update_gain(void) {
-    float m  = master / 100.0f;
-    float g  = m * m * (app_volume / 100.0f);
-    gain_q15 = (int32_t)lroundf(g * 32768.0f);
+    float m      = master / 100.0f;
+    float g      = m * m * (app_volume / 100.0f);
+    gain_q15     = (int32_t)lroundf(g * 32768.0f);
+    usb_gain_q15 = (int32_t)lroundf(app_volume / 100.0f * 32768.0f);
+    why2025_usb_audio_set_volume(master);
 }
 
 static void set_amp_pin(bool on) {
@@ -120,6 +128,9 @@ static void load_master(void) {
         if (nvs_get_u8(nvs, NVS_KEY_MASTER, &value) == ESP_OK && value <= 100) {
             master = value;
         }
+        if (nvs_get_u8(nvs, NVS_KEY_OUTPUT, &value) == ESP_OK && value <= BSP_AUDIO_OUTPUT_USB) {
+            output = value;
+        }
         nvs_close(nvs);
     }
 }
@@ -160,6 +171,19 @@ esp_err_t __wrap_i2s_channel_write(i2s_chan_handle_t handle, const void* src, si
     if (handle == NULL || handle != i2s_handle ||
         (data_width != I2S_DATA_BIT_WIDTH_16BIT && data_width != I2S_DATA_BIT_WIDTH_32BIT)) {
         return __real_i2s_channel_write(handle, src, size, bytes_written, timeout_ms);
+    }
+    // Headphones on USB: the device takes the sound (and sets the pace); the speaker stays off.
+    if (data_width == I2S_DATA_BIT_WIDTH_16BIT && why2025_usb_audio_connected()) {
+        size_t frame = slot_mode == I2S_SLOT_MODE_STEREO ? 4 : 2;
+        xSemaphoreTake(write_lock, portMAX_DELAY);
+        esp_err_t res = why2025_usb_audio_write(src, size / frame, slot_mode == I2S_SLOT_MODE_STEREO, sample_rate,
+                                                usb_gain_q15, timeout_ms);
+        xSemaphoreGive(write_lock);
+        if (res != ESP_ERR_INVALID_STATE) {
+            last_write = esp_timer_get_time();
+            if (bytes_written) *bytes_written = size - size % frame;
+            return res;
+        }
     }
     sound_coming();
 
@@ -284,6 +308,11 @@ esp_err_t bsp_audio_initialize(void) {
     ESP_RETURN_ON_ERROR(initialize_i2s(DEFAULT_RATE), TAG, "I2S");
     xTaskCreate(beep_task_entry, "bsp-beep", 3072, NULL, 5, &beep_task);
     ESP_LOGI(TAG, "MAX98357A on I2S, master volume %u%%", master);
+    if (output == BSP_AUDIO_OUTPUT_USB) {
+        // Not fatal: without the USB host the sound simply stays on the speaker.
+        esp_err_t res = why2025_usb_audio_start();
+        if (res != ESP_OK) ESP_LOGW(TAG, "USB audio: %s", esp_err_to_name(res));
+    }
     return ESP_OK;
 }
 
@@ -346,4 +375,30 @@ esp_err_t bsp_audio_get_i2s_handle(i2s_chan_handle_t* out_handle) {
     ESP_RETURN_ON_FALSE(i2s_handle, ESP_ERR_INVALID_STATE, TAG, "not initialized");
     *out_handle = i2s_handle;
     return ESP_OK;
+}
+
+esp_err_t bsp_audio_get_output(bsp_audio_output_t* out_output) {
+    ESP_RETURN_ON_FALSE(out_output, ESP_ERR_INVALID_ARG, TAG, "NULL");
+    if (i2s_handle == NULL) load_master();  // also reads the output setting
+    *out_output = (bsp_audio_output_t)output;
+    return ESP_OK;
+}
+
+esp_err_t bsp_audio_set_output(bsp_audio_output_t value) {
+    ESP_RETURN_ON_FALSE(value == BSP_AUDIO_OUTPUT_SPEAKER || value == BSP_AUDIO_OUTPUT_USB, ESP_ERR_INVALID_ARG, TAG,
+                        "output");
+    output = (uint8_t)value;
+    nvs_handle_t nvs;
+    esp_err_t    res = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &nvs);
+    if (res != ESP_OK) return res;
+    res = nvs_set_u8(nvs, NVS_KEY_OUTPUT, output);
+    if (res == ESP_OK) res = nvs_commit(nvs);
+    nvs_close(nvs);
+    // Switching on works at once; switching off needs a restart (the USB host stays).
+    if (res == ESP_OK && value == BSP_AUDIO_OUTPUT_USB && i2s_handle != NULL) res = why2025_usb_audio_start();
+    return res;
+}
+
+bool bsp_audio_usb_connected(void) {
+    return why2025_usb_audio_connected();
 }
