@@ -101,10 +101,68 @@ def load_appfs():
     return mod
 
 
+# Groups in the web flasher's app list.
+CATEGORIES = {
+    "com.github.sebastius.sshterm": "Internet", "com.github.sebastius.comicchat": "Internet",
+    "com.github.sebastius.fahrplan": "Tools", "com.github.sebastius.weather": "Tools",
+    "com.github.sebastius.badgeflasher": "Tools", "com.github.sebastius.fetch": "Tools",
+    "com.github.sebastius.teletekst": "Internet", "com.github.sebastius.modplayer": "Media",
+    "com.github.sebastius.mediaccc": "Media", "com.github.sebastius.immich": "Media",
+    "com.github.sebastius.mmbasic": "Programming", "com.annejan.tic80": "Programming",
+    "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
+    "com.annejan.frotz": "Emulators",
+}
+CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Tools"]
+
+# Extra files from this site that an app wants on the SD card: (zip in docs/firmware, unpacked into this folder)
+SD_EXTRAS = {"com.annejan.scummvm": [("scummvm/engines-why2025.zip", "scummvm/engines/")]}
+
+
+def load_park():
+    spec = importlib.util.spec_from_file_location("park", ROOT / "tools/park_apps_why2025.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def load_gamedata():
+    """The game data packages of tools/make_gamedata.py (on a GitHub release), by app."""
+    path = ROOT / "gamedata/out/gamedata.json"
+    if not path.exists():
+        print("WARNING: no gamedata/out/gamedata.json (tools/make_gamedata.py): no game data offered", file=sys.stderr)
+        return {}
+    by_app = {}
+    for p in json.loads(path.read_text()):
+        by_app.setdefault(p["app"], []).append({k: p[k] for k in ("id", "title", "licence", "folder", "url",
+                                                                  "file", "size", "unpacked", "files")})
+    return by_app
+
+
+def sd_files(park, slug):
+    """/sd/apps/<slug>/ as the launcher wants it (metadata.json, icons), next to the binary: written to
+    docs/firmware/sd/<slug>/. Returns (the files, the binary's name there) or None."""
+    if slug not in park.APPS:
+        return None
+    folder, binary, extra = park.APPS[slug]
+    with tempfile.TemporaryDirectory() as tmp:
+        names = park.stage(slug, folder, binary, extra, pathlib.Path(tmp))
+        meta = json.loads((pathlib.Path(tmp) / "metadata.json").read_text())
+        exe = meta["application"][0]["executable"]
+        dst = OUT / "sd" / slug
+        dst.mkdir(parents=True, exist_ok=True)
+        files = []
+        for n in names:
+            if n != exe:
+                shutil.copy(pathlib.Path(tmp) / n, dst / n)
+                files.append(n)
+    return {"files": files, "exe": exe}
+
+
 def appfs_image():
     """An empty AppFS (the first install writes no apps), and each app on its own for "Apps" (docs/js/appfs.js)."""
     appfs = load_appfs()
     fs = appfs.AppFS(APPFS_SIZE)
+    park, gamedata = load_park(), load_gamedata()
     apps = []
     for slug, title, path, meta_dir in APPS:
         if not (ROOT / path).exists():
@@ -118,9 +176,17 @@ def appfs_image():
         dst = OUT / "apps" / f"{slug}.bin"
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_bytes(data)
-        apps.append({"slug": slug, "title": title, "version": meta.get("version", ""), "revision": version,
-                     "description": meta.get("description", ""), "file": f"apps/{slug}.bin", "size": len(data),
-                     "md5": hashlib.md5(data).hexdigest()})
+        entry = {"slug": slug, "title": title, "version": meta.get("version", ""), "revision": version,
+                 "description": meta.get("description", ""), "file": f"apps/{slug}.bin", "size": len(data),
+                 "md5": hashlib.md5(data).hexdigest(),
+                 "category": CATEGORIES.get(slug, "Games" if slug.startswith("com.annejan.") else "Tools")}
+        sd = sd_files(park, slug)
+        if sd:
+            sd["extras"] = [{"file": f, "folder": d} for f, d in SD_EXTRAS.get(slug, [])]
+            entry["sd"] = sd
+        if gamedata.get(slug):
+            entry["data"] = gamedata[slug]
+        apps.append(entry)
     data = bytes(fs.get_data())
     # Only up to the last used 4 KB: the rest is free (0xFF) in the metadata anyway.
     end = len(data.rstrip(b"\xff"))
@@ -166,6 +232,7 @@ def main():
         "parts": {},
         "appfs": {"address": 0x420000, "size": APPFS_SIZE},
         "apps": [],
+        "categories": CATEGORY_ORDER,
     }
     for group, name, src, addr in PARTS:
         dst = OUT / group / name

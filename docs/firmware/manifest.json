@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
   "launcher": "d18c124",
-  "repo": "146096f",
+  "repo": "6dd5d8e",
   "parts": {
     "p4": [
       {
@@ -101,7 +101,18 @@
       "description": "SSH client with Ed25519 keys made on the badge, an address book, xterm-256color terminal with themes and fonts, and Tailscale.",
       "file": "apps/com.github.sebastius.sshterm.bin",
       "size": 1561280,
-      "md5": "4e843e3e8281641fd3258bfd1cc7b579"
+      "md5": "4e843e3e8281641fd3258bfd1cc7b579",
+      "category": "Internet",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "sshterm-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.comicchat",
@@ -111,7 +122,19 @@
       "description": "IRC as a comic strip, like Microsoft Comic Chat, or as plain IRC. Several channels at once, queries, The Lounge for a persistent connection. Type to talk; Tab switches channels.",
       "file": "apps/com.github.sebastius.comicchat.bin",
       "size": 1540528,
-      "md5": "b5dd9c532e0458b84a6e197a1bd6cf25"
+      "md5": "b5dd9c532e0458b84a6e197a1bd6cf25",
+      "category": "Internet",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png",
+          "art.bin"
+        ],
+        "exe": "comicchat-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.fahrplan",
@@ -121,7 +144,18 @@
       "description": "The schedule of the 40th Chaos Communication Congress (40C3). Star talks and walk through your own list; filter by day, room, language, time of day and track. Checks for a new Fahrplan at start.",
       "file": "apps/com.github.sebastius.fahrplan.bin",
       "size": 1104272,
-      "md5": "ded24f581cb58da967942d9ade5d928a"
+      "md5": "ded24f581cb58da967942d9ade5d928a",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "fahrplan-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.weather",
@@ -131,7 +165,18 @@
       "description": "Temperature, humidity, air pressure and air quality from the badge's BME690 sensor, with graphs of the last 10 minutes, hour and 24 hours.",
       "file": "apps/com.github.sebastius.weather.bin",
       "size": 389136,
-      "md5": "83a6f511deaccbe49dd497d079324f29"
+      "md5": "83a6f511deaccbe49dd497d079324f29",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "weather-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.badgeflasher",
@@ -141,7 +186,18 @@
       "description": "Flash another WHY2025 badge from this one, like the web flasher: launcher updates, apps, or a full install from BadgeVMS. A USB-C cable from the bottom port here to the side port of the other badge. The firmware comes over WiFi and is kept on the SD card.",
       "file": "apps/com.github.sebastius.badgeflasher.bin",
       "size": 1306880,
-      "md5": "f3a00c11e491d88b540be5c3db62e0c4"
+      "md5": "f3a00c11e491d88b540be5c3db62e0c4",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "badgeflasher-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.fetch",
@@ -151,7 +207,18 @@
       "description": "Downloads files over WiFi to the SD card, from a list in /sd/fetch/fetch.txt: one \"<URL> <path on the SD card>\" per line. For game data that is too big for BadgeLink. Never overwrites a file.",
       "file": "apps/com.github.sebastius.fetch.bin",
       "size": 1069216,
-      "md5": "177456d68723487a3d05a91adc1ea560"
+      "md5": "177456d68723487a3d05a91adc1ea560",
+      "category": "Tools",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "fetch-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.teletekst",
@@ -161,7 +228,18 @@
       "description": "NOS Teletekst over WiFi: type a page number, browse with the arrow keys, follow links with Tab and Enter, and use the four coloured fastext keys.",
       "file": "apps/com.github.sebastius.teletekst.bin",
       "size": 1079696,
-      "md5": "4e31df1343af362bcd33d2e174a3b29b"
+      "md5": "4e31df1343af362bcd33d2e174a3b29b",
+      "category": "Internet",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "teletekst-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.modplayer",
@@ -171,7 +249,18 @@
       "description": "Tracker music (MOD, S3M, XM, IT) from /sd/mods, with a pattern view, spectrum, scope, sample names and matrix rain in six themes. Playlist, shuffle, repeat, pause and skip.",
       "file": "apps/com.github.sebastius.modplayer.bin",
       "size": 589936,
-      "md5": "7051688f9375ea4b7f3a24cc77c63181"
+      "md5": "7051688f9375ea4b7f3a24cc77c63181",
+      "category": "Media",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "modplayer-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.mediaccc",
@@ -181,7 +270,18 @@
       "description": "Talks from media.ccc.de. Browse recent and popular talks or conferences and search. Skip in small and large steps. Choose subtitles and audio tracks. Download talks to the SD card to watch without WiFi.",
       "file": "apps/com.github.sebastius.mediaccc.bin",
       "size": 2406496,
-      "md5": "f89a6812b965d68cd1ee21eb9e381a47"
+      "md5": "f89a6812b965d68cd1ee21eb9e381a47",
+      "category": "Media",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "mediaccc-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.immich",
@@ -191,7 +291,18 @@
       "description": "Your own Immich photo server on the badge. Browse the timeline and albums and people and favourites and memories or use smart search. Full-screen photos with their details and a slide show.",
       "file": "apps/com.github.sebastius.immich.bin",
       "size": 1226208,
-      "md5": "66c1f45b7b6437bd3b06ae9105ac34c6"
+      "md5": "66c1f45b7b6437bd3b06ae9105ac34c6",
+      "category": "Media",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "immich-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.github.sebastius.mmbasic",
@@ -201,7 +312,18 @@
       "description": "A modern BASIC with graphics and sound and a full screen editor. MMBasic for Linux on the badge with the screen as its console as on the PicoCalc. Programs live in /sd/mmbasic.",
       "file": "apps/com.github.sebastius.mmbasic.bin",
       "size": 1041104,
-      "md5": "86dcf951331aa30dc4f2a619c7b22e5e"
+      "md5": "86dcf951331aa30dc4f2a619c7b22e5e",
+      "category": "Programming",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "mmbasic-why2025.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.supaplex",
@@ -211,7 +333,31 @@
       "description": "Supaplex (1991) on OpenSupaplex with music and sound. The freeware game data comes along - install to the SD card. Arrows and space to play. Arrows and the left and right space bars or a USB mouse for the menus.",
       "file": "apps/com.annejan.supaplex.bin",
       "size": 882432,
-      "md5": "0a9fca6f933e0d282d280aec1146c35f"
+      "md5": "0a9fca6f933e0d282d280aec1146c35f",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "supaplex.bin",
+        "extras": []
+      },
+      "data": [
+        {
+          "id": "supaplex",
+          "title": "Supaplex: the game's data (freeware)",
+          "licence": "Freeware, from OpenSupaplex's resources",
+          "folder": "supaplex/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/supaplex.zip",
+          "file": "supaplex.zip",
+          "size": 3914518,
+          "unpacked": 9006817,
+          "files": 147
+        }
+      ]
     },
     {
       "slug": "com.annejan.quake",
@@ -221,7 +367,18 @@
       "description": "Quake (1996) with sound and CD music. Bring your own data - id1/pak0.pak and pak1.pak (or the shareware pak0.pak) in /quake on the SD card. Music as id1/music/track02.ogg to track11.ogg. The mission packs hipnotic and rogue work too.",
       "file": "apps/com.annejan.quake.bin",
       "size": 936752,
-      "md5": "8ada1b407d7a874568ee77a73fd77333"
+      "md5": "8ada1b407d7a874568ee77a73fd77333",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "quake.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.descent",
@@ -231,7 +388,31 @@
       "description": "Descent (1995) on DXX-Rebirth with the software renderer and sound and music. USB mouse and gamepad work. Bring your own data - descent.hog and descent.pig in /descent on the SD card. The full game (GOG or Steam) and the free shareware version work.",
       "file": "apps/com.annejan.descent.bin",
       "size": 1888080,
-      "md5": "b7193698f84cf1f0a374a854caed41d7"
+      "md5": "b7193698f84cf1f0a374a854caed41d7",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "descent.bin",
+        "extras": []
+      },
+      "data": [
+        {
+          "id": "descent-shareware",
+          "title": "Descent: shareware 1.4 (first 7 levels)",
+          "licence": "Shareware: \"freely distributable in unmodified form\"; all files as released",
+          "folder": "descent/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/descent-shareware.zip",
+          "file": "descent-shareware.zip",
+          "size": 2883188,
+          "unpacked": 9093115,
+          "files": 18
+        }
+      ]
     },
     {
       "slug": "com.annejan.redalert",
@@ -241,7 +422,18 @@
       "description": "Command & Conquer Red Alert on Vanilla Conquer with sound and USB mouse. LAN play is untested. Bring your own data - REDALERT.MIX in /redalert and the MAIN.MIX of each CD in /redalert/allied and /redalert/soviet on the SD card. The freeware CDs work.",
       "file": "apps/com.annejan.redalert.bin",
       "size": 1872944,
-      "md5": "14a848e9c96ca954f101f066e85fe62e"
+      "md5": "14a848e9c96ca954f101f066e85fe62e",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "redalert.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.scummvm",
@@ -251,7 +443,124 @@
       "description": "Adventures on ScummVM. LucasArts SCUMM games up to Curse of Monkey Island - Humongous - Sierra AGI and SCI - Discworld 1 and 2 - Simon the Sorcerer - Zork Nemesis and Grand Inquisitor and more. Bring your own data in /scummvm on the SD card.",
       "file": "apps/com.annejan.scummvm.bin",
       "size": 2994160,
-      "md5": "7df4713a11e2e9c886759abe39d2bc64"
+      "md5": "7df4713a11e2e9c886759abe39d2bc64",
+      "category": "Emulators",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "scummvm.bin",
+        "extras": [
+          {
+            "file": "scummvm/engines-why2025.zip",
+            "folder": "scummvm/engines/"
+          }
+        ]
+      },
+      "data": [
+        {
+          "id": "scummvm-bass",
+          "title": "Beneath a Steel Sky (CD, with speech)",
+          "licence": "Freeware (Revolution)",
+          "folder": "scummvm/bass/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-bass.zip",
+          "file": "scummvm-bass.zip",
+          "size": 69390638,
+          "unpacked": 72861811,
+          "files": 4
+        },
+        {
+          "id": "scummvm-fotaq",
+          "title": "Flight of the Amazon Queen (CD, with speech)",
+          "licence": "Freeware",
+          "folder": "scummvm/fotaq/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-fotaq.zip",
+          "file": "scummvm-fotaq.zip",
+          "size": 34360226,
+          "unpacked": 52328259,
+          "files": 3
+        },
+        {
+          "id": "scummvm-lure",
+          "title": "Lure of the Temptress",
+          "licence": "Freeware (Revolution)",
+          "folder": "scummvm/lure/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-lure.zip",
+          "file": "scummvm-lure.zip",
+          "size": 5895048,
+          "unpacked": 7983875,
+          "files": 15
+        },
+        {
+          "id": "scummvm-drascula",
+          "title": "Drascula: The Vampire Strikes Back (with music)",
+          "licence": "Freeware",
+          "folder": "scummvm/drascula/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-drascula.zip",
+          "file": "scummvm-drascula.zip",
+          "size": 69550751,
+          "unpacked": 70083640,
+          "files": 37
+        },
+        {
+          "id": "scummvm-dreamweb",
+          "title": "DreamWeb (CD, with speech)",
+          "licence": "Freeware (Creative Reality)",
+          "folder": "scummvm/dreamweb/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-dreamweb.zip",
+          "file": "scummvm-dreamweb.zip",
+          "size": 226296710,
+          "unpacked": 271152260,
+          "files": 588
+        },
+        {
+          "id": "scummvm-soltys",
+          "title": "Soltys",
+          "licence": "Freeware (LK Avalon)",
+          "folder": "scummvm/soltys/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-soltys.zip",
+          "file": "scummvm-soltys.zip",
+          "size": 3518656,
+          "unpacked": 8482368,
+          "files": 3
+        },
+        {
+          "id": "scummvm-sfinx",
+          "title": "Sfinx",
+          "licence": "Freeware (LK Avalon)",
+          "folder": "scummvm/sfinx/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-sfinx.zip",
+          "file": "scummvm-sfinx.zip",
+          "size": 16548901,
+          "unpacked": 34313119,
+          "files": 3
+        },
+        {
+          "id": "scummvm-got",
+          "title": "God of Thunder",
+          "licence": "Freeware (Adept Software)",
+          "folder": "scummvm/got/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-got.zip",
+          "file": "scummvm-got.zip",
+          "size": 1057830,
+          "unpacked": 1408162,
+          "files": 10
+        },
+        {
+          "id": "scummvm-griffon",
+          "title": "The Griffon Legend",
+          "licence": "Freeware (Syn9)",
+          "folder": "scummvm/griffon/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/scummvm-griffon.zip",
+          "file": "scummvm-griffon.zip",
+          "size": 9610142,
+          "unpacked": 44243345,
+          "files": 339
+        }
+      ]
     },
     {
       "slug": "com.annejan.frotz",
@@ -261,7 +570,31 @@
       "description": "Play Infocom text adventures such as Zork I to III and Beyond Zork and Zork Zero with its pictures and other Z-machine stories with sound. Put your story files in /frotz on the SD card.",
       "file": "apps/com.annejan.frotz.bin",
       "size": 609808,
-      "md5": "cfd6c57428865c27326a6ca97f1f4058"
+      "md5": "cfd6c57428865c27326a6ca97f1f4058",
+      "category": "Emulators",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "frotz.bin",
+        "extras": []
+      },
+      "data": [
+        {
+          "id": "zork",
+          "title": "Zork I, II and III (Infocom)",
+          "licence": "MIT licence (Microsoft, 2025)",
+          "folder": "frotz/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/zork.zip",
+          "file": "zork.zip",
+          "size": 191230,
+          "unpacked": 268412,
+          "files": 4
+        }
+      ]
     },
     {
       "slug": "com.annejan.snes",
@@ -271,7 +604,18 @@
       "description": "Super Nintendo (SNES) emulator - snes9x from pico-snesPlus and Adafruit Retro_Metro. Bring your own ROMs - put your .sfc and .smc files in /snes on the SD card. Games go on where you left them. USB gamepads work.",
       "file": "apps/com.annejan.snes.bin",
       "size": 889024,
-      "md5": "a942ef6aaaecaf21a9e9ac331e23ede2"
+      "md5": "a942ef6aaaecaf21a9e9ac331e23ede2",
+      "category": "Emulators",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "snes.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.duke3d",
@@ -281,7 +625,31 @@
       "description": "Duke Nukem 3D (1996) on Chocolate Duke3D with sound and OPL3 music. Bring your own data - DUKE3D.GRP in /duke3d on the SD card. The add-ons Duke It Out in D.C. - Nuclear Winter and Caribbean play too - put their GRP files next to it.",
       "file": "apps/com.annejan.duke3d.bin",
       "size": 1212992,
-      "md5": "3ef52232fe20b2a13ce7f2c52c1c3287"
+      "md5": "3ef52232fe20b2a13ce7f2c52c1c3287",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "duke3d.bin",
+        "extras": []
+      },
+      "data": [
+        {
+          "id": "duke3d-shareware",
+          "title": "Duke Nukem 3D: shareware 1.3D (episode 1)",
+          "licence": "Shareware: free web sites may offer it with all files unmodified (LICENSE.TXT)",
+          "folder": "duke3d/",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/duke3d-shareware.zip",
+          "file": "duke3d-shareware.zip",
+          "size": 5886467,
+          "unpacked": 12834100,
+          "files": 18
+        }
+      ]
     },
     {
       "slug": "com.annejan.shadowwarrior",
@@ -291,7 +659,18 @@
       "description": "Shadow Warrior (1997) on JFShadowWarrior with sound and music. Bring your own data - SW.GRP and track02.ogg to track14.ogg in /shadowwarrior on the SD card. Version 1.2 and the add-ons Wanton Destruction and Twin Dragon are tested.",
       "file": "apps/com.annejan.shadowwarrior.bin",
       "size": 1633328,
-      "md5": "3ed7af35c373a89abd3f843f5c5a7d1d"
+      "md5": "3ed7af35c373a89abd3f843f5c5a7d1d",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "shadowwarrior.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.openlara",
@@ -301,7 +680,18 @@
       "description": "The open source engine for the classic Tomb Raider games. Bring your own game data - copy it to /openlara on the SD card. Tomb Raider 1 plays with music and cutscene videos. II and III play in part.",
       "file": "apps/com.annejan.openlara.bin",
       "size": 1720816,
-      "md5": "f159616af427e43897d17aac534d89f1"
+      "md5": "f159616af427e43897d17aac534d89f1",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "openlara.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.systemshock",
@@ -311,7 +701,18 @@
       "description": "System Shock (1994) on Shockolate with music and USB mouse. Bring your own data - copy DATA and SOUND of the DOS CD version (GOG Classic Edition) to /shock/res/data and /shock/res/sound on the SD card.",
       "file": "apps/com.annejan.systemshock.bin",
       "size": 1338784,
-      "md5": "18ea5640d7e647484489bac14e7c34a8"
+      "md5": "18ea5640d7e647484489bac14e7c34a8",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "systemshock.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.amiga",
@@ -321,7 +722,18 @@
       "description": "Amiga 500 and 1200 and CD32 emulator (esp32ami and Musashi). Bring your own Kickstart ROMs and disks - put .rom .adf .hdf and CD32 .cue/.iso files in /amiga on the SD card. Floppies are read only. Hard disks are written at once - keep a copy.",
       "file": "apps/com.annejan.amiga.bin",
       "size": 2012144,
-      "md5": "e74d20c548c9aeddd24c1962a4a3e3d3"
+      "md5": "e74d20c548c9aeddd24c1962a4a3e3d3",
+      "category": "Emulators",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "amiga500.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.devilutionx",
@@ -331,7 +743,18 @@
       "description": "Diablo (1996) and Hellfire on DevilutionX with music and sound. Bring your own data - DIABDAT.MPQ in /diablo on the SD card. The badge keys play it like a gamepad - a USB mouse works too.",
       "file": "apps/com.annejan.devilutionx.bin",
       "size": 2180848,
-      "md5": "d723ad8c5e9634da68579b5003e9ff6c"
+      "md5": "d723ad8c5e9634da68579b5003e9ff6c",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "devilutionx.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.fallout-ce",
@@ -341,7 +764,18 @@
       "description": "Fallout Community Edition for Fallout and Fallout 2. Used by the Fallout and Fallout 2 apps - start those and not this one.",
       "file": "apps/com.annejan.fallout-ce.bin",
       "size": 2446496,
-      "md5": "64ff68d90fc96b7224ab2209bfe5f19a"
+      "md5": "64ff68d90fc96b7224ab2209bfe5f19a",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "fallout-ce.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.openxcom",
@@ -351,7 +785,18 @@
       "description": "X-COM UFO Defense and Terror from the Deep on OpenXcom with music and sound. Bring your own data - the UFO and TFTD folders in /openxcom on the SD card. Arrows move the pointer - the space keys click. A USB mouse works too.",
       "file": "apps/com.annejan.openxcom.bin",
       "size": 3132336,
-      "md5": "55da1019bfa5cb47da6c16cda93fc127"
+      "md5": "55da1019bfa5cb47da6c16cda93fc127",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "openxcom.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.keen",
@@ -361,7 +806,18 @@
       "description": "Commander Keen 1 to 5 on Commander Genius with sound and music. Bring your own data - the game files of each episode in /keen/games/keen1 to keen5 on the SD card. Arrows walk - Ctrl jumps - Alt pogos - Space fires.",
       "file": "apps/com.annejan.keen.bin",
       "size": 2321312,
-      "md5": "781e5162387f884162b5f5c4992954f4"
+      "md5": "781e5162387f884162b5f5c4992954f4",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "keen.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.dethrace",
@@ -371,7 +827,18 @@
       "description": "Carmageddon (1997) on dethrace with sound and CD music. Bring your own data - the DATA and MUSIC folders of the Carmageddon Max Pack (Steam or GOG) in /carma on the SD card.",
       "file": "apps/com.annejan.dethrace.bin",
       "size": 1768912,
-      "md5": "e08a4339fa53aee6fb5e56b1c2aefeb0"
+      "md5": "e08a4339fa53aee6fb5e56b1c2aefeb0",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "dethrace.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.tic80",
@@ -381,8 +848,25 @@
       "description": "Fantasy computer for making, playing and sharing tiny games. Fn+arrows moves the pointer, Fn+Esc leaves.",
       "file": "apps/com.annejan.tic80.bin",
       "size": 2394416,
-      "md5": "22390697a2cb78edbecbc6eea84c33dc"
+      "md5": "22390697a2cb78edbecbc6eea84c33dc",
+      "category": "Programming",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon32.png"
+        ],
+        "exe": "tic80.bin",
+        "extras": []
+      }
     }
+  ],
+  "categories": [
+    "Games",
+    "Emulators",
+    "Programming",
+    "Media",
+    "Internet",
+    "Tools"
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",

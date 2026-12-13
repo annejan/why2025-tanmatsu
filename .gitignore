@@ -52,3 +52,4 @@ __pycache__/
 /apps/why-sshterm/components/libssh/libssh-mirror/doc/
 !/apps/why-mmbasic/
 /apps/why-mmbasic/sdkconfig_*
+/gamedata/

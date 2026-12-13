@@ -7,6 +7,7 @@
 import { ESPLoader, Transport } from "../vendor/esptool-js/esptool.js";
 import { md5 } from "./md5.js";
 import { readMeta, listApps, addApp, commitMeta, SECTOR } from "./appfs.js";
+import { canWriteFolders, appFiles, pickCard, writeFile, unpackOnto, appsZip } from "./sd.js";
 
 const $ = (id) => document.getElementById(id);
 const logEl = $("log");
@@ -194,8 +195,175 @@ async function run(list, finalMessage) {
 function setButtons() {
   const ready = !!port && !!manifest && !busy;
   for (const id of ["do-update", "do-apps", "do-full", "do-bridge", "do-c6", "do-launcher"]) $(id).disabled = !ready;
-  if (ready && !chosenApps().length) $("do-apps").disabled = true;
+  const picked = !!manifest && chosenApps().length > 0;
+  if (ready && !picked) $("do-apps").disabled = true;
+  const onCard = picked && !busy && chosenApps().every((a) => a.sd);
+  $("do-sd").disabled = !onCard || !canWriteFolders;
+  $("do-zip").disabled = !onCard;
   $("connect").disabled = busy;
+}
+
+// ---- the app list, by category ----
+const mb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + " MB" : kb(n));
+
+function renderApps() {
+  const list = $("apps");
+  list.textContent = "";
+  const order = manifest.categories || [];
+  const cats = [...new Set([...order, ...manifest.apps.map((a) => a.category || "Other")])]
+    .filter((c) => manifest.apps.some((a) => (a.category || "Other") === c));
+  for (const cat of cats) {
+    const apps = manifest.apps.filter((a) => (a.category || "Other") === cat);
+    const group = document.createElement("details");
+    group.className = "category";
+    group.innerHTML = `<summary><strong></strong> <span class="muted"></span></summary>`;
+    group.querySelector("strong").textContent = cat;
+    group.querySelector(".muted").textContent = `${apps.length} app${apps.length === 1 ? "" : "s"}`;
+    for (const a of apps) {
+      const row = document.createElement("div");
+      row.className = "app";
+      row.innerHTML = `<label><input type="checkbox" class="pick-app"><span><strong></strong> <span class="muted"></span><br><small></small></span></label>`;
+      const box = row.querySelector("input");
+      box.value = a.slug;
+      box.addEventListener("change", () => { row.classList.toggle("picked", box.checked); setButtons(); });
+      row.querySelector("strong").textContent = a.title;
+      row.querySelector(".muted").textContent = `${a.version ? "v" + a.version + ", " : ""}${kb(a.size)}`;
+      row.querySelector("small").textContent = a.description || "";
+      if (a.data && a.data.length) {
+        const data = document.createElement("div");
+        data.className = "data";
+        data.innerHTML = `<div class="muted">Also put game data on the SD card (free to share):</div>`;
+        for (const d of a.data) {
+          const l = document.createElement("label");
+          l.innerHTML = `<input type="checkbox" class="pick-data"> <span></span> <span class="muted"></span>`;
+          l.querySelector("input").value = d.id;
+          l.querySelector("input").addEventListener("change", (ev) => {
+            if (ev.target.checked && !box.checked) { box.checked = true; row.classList.add("picked"); }
+            setButtons();
+          });
+          l.querySelector("span").textContent = d.title;
+          l.querySelector(".muted").textContent = `${mb(d.size)}; ${d.licence}`;
+          data.appendChild(l);
+        }
+        row.appendChild(data);
+      }
+      group.appendChild(row);
+    }
+    list.appendChild(group);
+  }
+}
+
+function chosenData() {
+  if (!manifest) return [];
+  const ids = [...document.querySelectorAll("#apps input.pick-data:checked")].map((i) => i.value);
+  return manifest.apps.flatMap((a) => (a.data || []).filter((d) => ids.includes(d.id)));
+}
+
+// After the apps: each game data package as a link and an "unpack onto the card" button. GitHub's release
+// downloads cannot be read by a page on another site, so the browser downloads the file and the user hands it
+// back here.
+function offerData(packages, root) {
+  const box = $("gamedata");
+  box.textContent = "";
+  if (!packages.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const intro = document.createElement("p");
+  intro.innerHTML = root
+    ? "<b>Game data</b>: 1. download each file, 2. click <i>Unpack onto the card</i> and choose that file. It is unpacked into the right folder on the card."
+    : "<b>Game data</b>: download each file and unpack it in the <b>top folder</b> of the SD card (it makes the game's folder itself).";
+  box.appendChild(intro);
+  for (const d of packages) {
+    const row = document.createElement("div");
+    row.className = "data-row";
+    row.innerHTML = `<a download></a> <span class="muted"></span> <button hidden>Unpack onto the card</button> <span class="state muted"></span>`;
+    const a = row.querySelector("a");
+    a.href = d.url;
+    a.textContent = `${d.title} (${mb(d.size)})`;
+    row.querySelector(".muted").textContent = `→ ${d.folder}`;
+    const btn = row.querySelector("button");
+    const state = row.querySelector(".state");
+    if (root) {
+      btn.hidden = false;
+      btn.addEventListener("click", async () => {
+        try {
+          const [h] = await window.showOpenFilePicker({ id: "why2025-gamedata",
+            types: [{ description: "Game data (ZIP)", accept: { "application/zip": [".zip"] } }] });
+          const file = await h.getFile();
+          btn.disabled = true;
+          const n = await unpackOnto(root, file, d, (f, name) => { state.textContent = `${Math.round(f * 100)}% ${name}`; });
+          state.textContent = `done: ${n} files in ${d.folder}`;
+          row.classList.add("done");
+        } catch (e) {
+          if (e.name !== "AbortError") state.textContent = "ERROR: " + (e.message || e);
+          btn.disabled = false;
+        }
+      });
+    }
+    box.appendChild(row);
+  }
+}
+
+async function installOnCard() {
+  const apps = chosenApps();
+  const data = chosenData();
+  let root;
+  try {
+    root = await pickCard();
+  } catch (e) {
+    if (e.name !== "AbortError") alert(e.message || e);
+    return;
+  }
+  busy = true;
+  setButtons();
+  $("steps").textContent = "";
+  logEl.textContent = "";
+  try {
+    for (const app of apps) {
+      const row = addStep(`SD card: ${app.title}`);
+      const files = await appFiles(app, (s) => row.state(s));
+      let i = 0;
+      for (const [path, bytes] of files) {
+        row.state(`writing ${path}`);
+        await writeFile(root, path, bytes);
+        row.progress(++i / files.length);
+      }
+      row.done(`${files.length} files`);
+      log(`${app.title}: ${files.length} files in apps/${app.slug}/`);
+    }
+    log("\nThe apps are on the card. Put it back in the badge: the launcher lists them, and copies one into its app memory when you start it.");
+    offerData(data, root);
+  } catch (e) {
+    log("\nERROR: " + (e && e.message ? e.message : e));
+  } finally {
+    busy = false;
+    setButtons();
+  }
+}
+
+async function downloadZip() {
+  const apps = chosenApps();
+  busy = true;
+  setButtons();
+  $("steps").textContent = "";
+  logEl.textContent = "";
+  const row = addStep("ZIP for the SD card");
+  try {
+    const blob = await appsZip(apps, (s) => row.state(s));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = apps.length === 1 ? `${apps[0].slug}-sd.zip` : "why2025-apps-sd.zip";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    row.done(mb(blob.size));
+    log(`Unpack ${a.download} in the top folder of the SD card: it makes apps/<app>/ for each app. Put the card back in the badge; the launcher lists them.`);
+    offerData(chosenData(), null);
+  } catch (e) {
+    row.fail("failed");
+    log("\nERROR: " + (e && e.message ? e.message : e));
+  } finally {
+    busy = false;
+    setButtons();
+  }
 }
 
 // ---- wiring ----
@@ -208,18 +376,7 @@ async function init() {
     manifest = await (await fetch("firmware/manifest.json", { cache: "no-cache" })).json();
     const launcher = manifest.launcher ? `launcher ${manifest.launcher}` : "launcher";
     $("build").textContent = `Firmware of ${manifest.date} (${launcher}${manifest.repo ? ", repo " + manifest.repo : ""}).`;
-    const list = $("apps");
-    for (const a of manifest.apps) {
-      const row = document.createElement("label");
-      row.className = "app";
-      row.innerHTML = `<input type="checkbox"><span><strong></strong> <span class="muted"></span><br><small></small></span>`;
-      row.querySelector("input").value = a.slug;
-      row.querySelector("input").addEventListener("change", setButtons);
-      row.querySelector("strong").textContent = a.title;
-      row.querySelector(".muted").textContent = `${a.version ? "v" + a.version + ", " : ""}${kb(a.size)}`;
-      row.querySelector("small").textContent = a.description || "";
-      list.appendChild(row);
-    }
+    renderApps();
   } catch (e) {
     $("build").textContent = "Could not load the firmware list: " + e;
   }
@@ -240,7 +397,7 @@ $("connect").addEventListener("click", async () => {
 
 function chosenApps() {
   if (!manifest) return [];
-  const slugs = [...document.querySelectorAll("#apps input:checked")].map((i) => i.value);
+  const slugs = [...document.querySelectorAll("#apps input.pick-app:checked")].map((i) => i.value);
   return manifest.apps.filter((a) => slugs.includes(a.slug));
 }
 
@@ -260,5 +417,9 @@ $("do-launcher").addEventListener("click", () => {
   if (!confirm("Step 3 writes the internal storage (/int) fresh: saved files there are lost. Continue?")) return;
   run([steps.launcherFull()], "Done. The badge restarts into the launcher.");
 });
+
+$("do-sd").addEventListener("click", installOnCard);
+$("do-zip").addEventListener("click", downloadZip);
+if (!canWriteFolders) $("sd-nofolders").hidden = false;
 
 init();

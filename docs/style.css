@@ -52,3 +52,16 @@ footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top
 table.games { width: 100%; border-collapse: collapse; font-size: 0.92em; }
 table.games th, table.games td { text-align: left; vertical-align: top; padding: 7px 8px; border-top: 1px solid var(--line); }
 table.games td:first-child { font-weight: 600; white-space: nowrap; }
+
+details.category { border-top: 1px solid var(--line); padding: 8px 0 4px; }
+details.category > summary { color: var(--fg); padding: 2px 0 6px; }
+.apps .app { margin: 0 0 10px; }
+.apps .app > label { display: flex; gap: 10px; align-items: flex-start; margin: 0; cursor: pointer; }
+.apps .app > label input { margin-top: 4px; }
+.apps .app .data { display: none; margin: 4px 0 0 28px; font-size: 0.92em; }
+.apps .app.picked .data { display: block; }
+.apps .app .data label { margin: 2px 0; cursor: pointer; }
+.gamedata { margin: 12px 0 0; }
+.gamedata .data-row { margin: 6px 0; }
+.gamedata .data-row.done a { color: var(--ok); }
+.gamedata button { padding: 3px 10px; font-size: 0.9em; }

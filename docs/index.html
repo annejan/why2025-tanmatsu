@@ -17,7 +17,8 @@
   </header>
 
   <section id="unsupported" class="note warn" hidden>
-    This page needs the Web Serial API: use Chrome, Edge or another Chromium browser on a desktop computer.
+    Flashing over USB needs the Web Serial API: use Chrome, Edge or another Chromium browser on a desktop computer.
+    Installing apps on the SD card (as a ZIP) works in any browser.
   </section>
 
   <section class="card">
@@ -33,14 +34,22 @@
 
     <div class="action">
       <h3>Apps</h3>
-      <p>For a badge that runs this launcher, also right after the first install: that one writes no apps. Tick the
-        apps to install or update: only those are written, the other installed apps, your WiFi networks and the files
-        on the internal storage (<code>/int</code>, e.g. SSH keys) stay. The app memory holds 8 MB; the games are 1 to
-        3 MB each (see "Games" below for their data).</p>
+      <p>Tick apps, open a group to see them. Two ways to install:</p>
+      <ul>
+        <li><b>On the SD card</b> (no USB needed): put the badge's card in your computer's card reader and choose it.
+          The apps go to <code>/apps</code> on the card; put the card back and the launcher lists them, and copies an
+          app into its app memory when you start it (old, unused apps make room by themselves). For games, tick
+          <i>game data</i> too where it is free to share: it goes in the game's folder on the card.</li>
+        <li><b>On the badge over USB</b> (step 1 first): straight into the app memory (8 MB). Only the ticked apps
+          are written; other apps, WiFi networks and <code>/int</code> stay.</li>
+      </ul>
       <div id="apps" class="apps"></div>
-      <p class="muted">Installed this way, an app shows its icon in the launcher after its first start; Comic Chat
-        then downloads its drawings once (2 MB, needs WiFi).</p>
-      <button id="do-apps" disabled>Install selected apps</button>
+      <button id="do-sd" disabled>Install on SD card…</button>
+      <button id="do-zip" disabled>Download ZIP for the SD card</button>
+      <button id="do-apps" disabled>Install on the badge (USB)</button>
+      <p id="sd-nofolders" class="muted" hidden>This browser cannot write to a folder: use the ZIP, or Chrome or Edge
+        to write to the card directly.</p>
+      <p class="muted">Comic Chat downloads its drawings once after its first start (2 MB, needs WiFi).</p>
     </div>
 
     <div class="action">
@@ -76,6 +85,7 @@
   <section class="card">
     <h2>3 · Progress</h2>
     <div id="steps"></div>
+    <div id="gamedata" class="gamedata" hidden></div>
     <pre id="log" aria-live="polite"></pre>
   </section>
 
@@ -83,7 +93,8 @@
     <h2>Games: where the game data goes</h2>
     <p>The games are AnneJan's Tanmatsu ports, built for the WHY2025 badge. They are on the SD card
       (<code>/sd/apps</code>) and the launcher copies one into the badge's app memory when you start it. None of them
-      contains game data: put it on the SD card with a card reader. Big files can also come over WiFi with the
+      contains game data. Where the data is free to share, tick it under the game in "Apps" above; otherwise put
+      it on the SD card with a card reader. Big files can also come over WiFi with the
       <b>SD Fetch</b> app (a list of URLs in <code>/sd/fetch/fetch.txt</code>).</p>
     <p class="muted">Keys as on the Tanmatsu: the left and right ends of the space bar are the left and right mouse
       buttons (or fire / strafe), the middle is space. Fn + <code>-</code> / Fn + <code>=</code> set the volume in
