@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
   "launcher": "60fc4af",
-  "repo": "5bc8c47",
+  "repo": "224d056",
   "parts": {
     "p4": [
       {
@@ -370,6 +370,27 @@
           "files": 1
         }
       ]
+    },
+    {
+      "slug": "com.github.sebastius.tiberiandawn",
+      "title": "Tiberian Dawn",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "Command & Conquer (Tiberian Dawn) on Vanilla Conquer with sound, USB mouse and LAN play over Wi-Fi. Bring your own data - the installed C&C95 MIX files in /cnc and GENERAL.MIX and MOVIES.MIX of each CD in /cnc/gdi, /cnc/nod (and /cnc/covertops) on the SD card. The freeware C&C Gold CDs work.",
+      "file": "sd/com.github.sebastius.tiberiandawn/tiberiandawn.bin",
+      "size": 1519488,
+      "md5": "96848b325829d31e5415ae0183fa2358",
+      "category": "Games",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "tiberiandawn.bin",
+        "extras": []
+      }
     },
     {
       "slug": "com.annejan.supaplex",

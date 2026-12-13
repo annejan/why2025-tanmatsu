@@ -1,0 +1,28 @@
+{
+  "name": "Tiberian Dawn",
+  "description": "Command & Conquer (Tiberian Dawn) on Vanilla Conquer with sound, USB mouse and LAN play over Wi-Fi. Bring your own data - the installed C&C95 MIX files in /cnc and GENERAL.MIX and MOVIES.MIX of each CD in /cnc/gdi, /cnc/nod (and /cnc/covertops) on the SD card. The freeware C&C Gold CDs work.",
+  "repository_url": "https://github.com/sebastius/tanmatsu-tiberiandawn",
+  "categories": [
+    "games"
+  ],
+  "version": "0.1.0",
+  "icon": {
+    "16x16": "icon16.png",
+    "32x32": "icon32.png",
+    "64x64": "icon64.png"
+  },
+  "author": "Westwood Studios / Electronic Arts, Vanilla Conquer contributors - Tanmatsu port by Anne Jan Brouwer, Tiberian Dawn by Sebastian",
+  "license_type": "GPL-3.0-or-later AND LicenseRef-EA-GPL-Section-7 AND MIT AND BSD-2-Clause AND Zlib",
+  "license_file": "LICENSE",
+  "application": [
+    {
+      "targets": [
+        "WHY2025"
+      ],
+      "revision": 1,
+      "bsp_version": 2,
+      "type": "appfs",
+      "executable": "tiberiandawn.bin"
+    }
+  ]
+}
