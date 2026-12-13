@@ -34,7 +34,7 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/why-sshterm/metadata"),
     ("com.github.sebastius.comicchat", "Comic Chat", "apps/why-comicchat/build/why2025/application.bin",
      "apps/why-comicchat/metadata"),
-    ("com.github.sebastius.fahrplan", "Fahrplan", "apps/why-fahrplan/build/why2025/application.bin",
+    ("com.github.sebastius.fahrplan", "40C3 Fahrplan", "apps/why-fahrplan/build/why2025/application.bin",
      "apps/why-fahrplan/metadata"),
     ("com.github.sebastius.weather", "Weather station", "apps/why-weather/build/why2025/application.bin",
      "apps/why-weather/metadata"),
@@ -104,7 +104,7 @@ def load_appfs():
 # Groups in the web flasher's app list.
 CATEGORIES = {
     "com.github.sebastius.sshterm": "Internet", "com.github.sebastius.comicchat": "Internet",
-    "com.github.sebastius.fahrplan": "Tools", "com.github.sebastius.weather": "Tools",
+    "com.github.sebastius.fahrplan": "Events", "com.github.sebastius.weather": "Tools",
     "com.github.sebastius.badgeflasher": "Tools", "com.github.sebastius.fetch": "Tools",
     "com.github.sebastius.teletekst": "Internet", "com.github.sebastius.modplayer": "Media",
     "com.github.sebastius.mediaccc": "Media", "com.github.sebastius.immich": "Media",
@@ -112,7 +112,7 @@ CATEGORIES = {
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
     "com.annejan.frotz": "Emulators",
 }
-CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Tools"]
+CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]
 
 # Extra files from this site that an app wants on the SD card: (zip in docs/firmware, unpacked into this folder)
 SD_EXTRAS = {"com.annejan.scummvm": [("scummvm/engines-why2025.zip", "scummvm/engines/")]}
