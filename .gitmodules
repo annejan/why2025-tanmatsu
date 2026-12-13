@@ -20,3 +20,7 @@
 	path = apps/tanmatsu-tic80
 	url = https://github.com/sebastius/TIC-80.git
 	branch = why2025
+[submodule "apps/why-mmbasic/mmb4l"]
+	path = apps/why-mmbasic/mmb4l
+	url = https://github.com/sebastius/mmb4l.git
+	branch = why2025

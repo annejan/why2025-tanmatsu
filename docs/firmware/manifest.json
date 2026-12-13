@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "launcher": "d18c124",
-  "repo": "4f5f2ad",
+  "repo": "cb90668",
   "parts": {
     "p4": [
       {
@@ -192,6 +192,16 @@
       "file": "apps/com.github.sebastius.immich.bin",
       "size": 1226208,
       "md5": "66c1f45b7b6437bd3b06ae9105ac34c6"
+    },
+    {
+      "slug": "com.github.sebastius.mmbasic",
+      "title": "MMBasic",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "A modern BASIC with graphics and sound and a full screen editor. MMBasic for Linux on the badge with the screen as its console as on the PicoCalc. Programs live in /sd/mmbasic.",
+      "file": "apps/com.github.sebastius.mmbasic.bin",
+      "size": 1041104,
+      "md5": "86dcf951331aa30dc4f2a619c7b22e5e"
     },
     {
       "slug": "com.annejan.supaplex",

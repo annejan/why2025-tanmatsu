@@ -50,6 +50,8 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/why-mediaccc/metadata"),
     ("com.github.sebastius.immich", "Immich", "apps/why-immich/build/why2025/application.bin",
      "apps/why-immich/metadata"),
+    ("com.github.sebastius.mmbasic", "MMBasic", "apps/why-mmbasic/build/why2025/application.bin",
+     "apps/why-mmbasic/metadata"),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata"),
     # AnneJan's game ports (apps/tanmatsu-*, clones that are not part of this repository)
