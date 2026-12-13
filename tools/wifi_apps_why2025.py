@@ -11,6 +11,9 @@ SD Fetch itself is parked over BadgeLink instead, so the app that does the downl
 Then run tools/serve_files.py .wifi_apps on this computer and start SD Fetch on the badge.
 
 Usage: wifi_apps_why2025.py <this computer's address on the badge's network> [slug ...]   (default: all built)
+       --data <folder>   also fetch every file under <folder> to the same path on the card, e.g. a folder
+                         holding cnc/... ends up in /sd/cnc/...; files already on the card are left alone.
+                         Bigger files go last, so the small ones are there first.
 """
 import json
 import os
@@ -49,7 +52,7 @@ def remote_size(path):
     return None
 
 
-def main(host, slugs):
+def main(host, slugs, data=None):
     slugs = slugs or [s for s, (f, b, _) in park.APPS.items() if (ROOT / f / b).exists()]
     shutil.rmtree(OUT, ignore_errors=True)
     staged = {}
@@ -76,6 +79,16 @@ def main(host, slugs):
                 print(f"deleted {remote}")
             lines.append(f"http://{host}:{PORT}/apps/{slug}/{name} /apps/{slug}/{name}")
 
+    if data is not None:
+        files = sorted((p for p in data.rglob("*") if p.is_file()), key=lambda p: p.stat().st_size)
+        for p in files:
+            rel = p.relative_to(data).as_posix()
+            dest = OUT / "data" / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            os.link(p.resolve(), dest)
+            lines.append(f"http://{host}:{PORT}/data/{rel} /{rel}")
+        print(f"data: {len(files)} files from {data}")
+
     if FETCH in staged:
         park.main([FETCH])
 
@@ -100,4 +113,9 @@ def main(host, slugs):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1], sys.argv[2:])
+    args, data = sys.argv[2:], None
+    if "--data" in args:
+        i = args.index("--data")
+        data = pathlib.Path(args[i + 1])
+        del args[i:i + 2]
+    main(sys.argv[1], args, data)

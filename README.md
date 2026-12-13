@@ -97,6 +97,11 @@ a build there, over BadgeLink. AnneJan's game ports (Quake, Descent, Red Alert, 
 in this repository) build with `tools/port_app_to_why2025.py` and `make build DEVICE=why2025 RELEASE=1`; the BSP
 shows their double-buffered picture without changes to the games.
 
+`apps/tanmatsu-tiberiandawn` (submodule, [sebastius/tanmatsu-tiberiandawn](https://github.com/sebastius/tanmatsu-tiberiandawn))
+is Command & Conquer: Tiberian Dawn on the same Vanilla Conquer port layer as Red Alert. Its `tools/cnc_data.py` makes
+`/sd/cnc` from the freeware C&C Gold CDs; `tools/wifi_apps_why2025.py <address> --data <folder>` sends game data
+like that over WiFi with SD Fetch.
+
 ## Hardware notes
 
 - The bottom (main) USB-C port goes through a USB switch (FSUSB42): P4 GPIO2 = 0 connects the P4's high-speed USB

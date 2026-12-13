@@ -24,3 +24,6 @@
 	path = apps/why-mmbasic/mmb4l
 	url = https://github.com/sebastius/mmb4l.git
 	branch = why2025
+[submodule "apps/tanmatsu-tiberiandawn"]
+	path = apps/tanmatsu-tiberiandawn
+	url = https://github.com/sebastius/tanmatsu-tiberiandawn.git
