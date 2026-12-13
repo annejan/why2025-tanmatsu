@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
   "launcher": "d18c124",
-  "repo": "cb90668",
+  "repo": "146096f",
   "parts": {
     "p4": [
       {
@@ -380,8 +380,8 @@
       "revision": 1,
       "description": "Fantasy computer for making, playing and sharing tiny games. Fn+arrows moves the pointer, Fn+Esc leaves.",
       "file": "apps/com.annejan.tic80.bin",
-      "size": 1937296,
-      "md5": "14317ff454261b44f52759a977403b01"
+      "size": 2394416,
+      "md5": "22390697a2cb78edbecbc6eea84c33dc"
     }
   ],
   "ota": {
