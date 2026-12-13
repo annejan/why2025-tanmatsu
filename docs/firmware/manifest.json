@@ -1,7 +1,7 @@
 {
   "date": "2026-12-13",
-  "launcher": "a58648c",
-  "repo": "14cf124",
+  "launcher": "60fc4af",
+  "repo": "5bc8c47",
   "parts": {
     "p4": [
       {
@@ -25,8 +25,8 @@
       {
         "file": "p4/launcher.bin",
         "address": 131072,
-        "size": 1916864,
-        "md5": "0a883d3eb90e695a6eb7a0211c5517dc"
+        "size": 1909392,
+        "md5": "e2a4ce1f0516b743c7fce861473c09a7"
       },
       {
         "file": "p4/appfs.bin",
@@ -324,6 +324,52 @@
         "exe": "mmbasic-why2025.bin",
         "extras": []
       }
+    },
+    {
+      "slug": "com.github.sebastius.pc",
+      "title": "DOS",
+      "version": "0.1.0",
+      "revision": 1,
+      "description": "A 386 PC emulator (tiny386, via tab5-pc) that boots FreeDOS from disk images on the SD card. Big disk images: copy them over WiFi with SD Fetch.",
+      "file": "sd/com.github.sebastius.pc/pc-why2025.bin",
+      "size": 1923760,
+      "md5": "ebac8e6afb5e2615beb757003013d12d",
+      "category": "Emulators",
+      "sd": {
+        "files": [
+          "metadata.json",
+          "icon16.png",
+          "icon32.png",
+          "icon64.png"
+        ],
+        "exe": "pc-why2025.bin",
+        "extras": []
+      },
+      "data": [
+        {
+          "id": "freedos",
+          "title": "FreeDOS 1.4: the C: disk and the machine (needed)",
+          "licence": "FreeDOS: GNU GPL and other free licences, sources at freedos.org",
+          "folder": "pc/C.IMG",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/freedos.zip",
+          "file": "freedos.zip",
+          "size": 14060352,
+          "unpacked": 33555890,
+          "files": 3,
+          "required": true
+        },
+        {
+          "id": "pc-disk-d",
+          "title": "Empty D: disk for programs and games (504 MB on the card)",
+          "licence": "Blank FAT16 disk with a speaker test (tab5-pc, MIT)",
+          "folder": "pc/D.IMG",
+          "url": "https://github.com/sebastius/why2025-tanmatsu/releases/download/gamedata-1/pc-disk-d.zip",
+          "file": "pc-disk-d.zip",
+          "size": 514372,
+          "unpacked": 528482304,
+          "files": 1
+        }
+      ]
     },
     {
       "slug": "com.annejan.supaplex",
@@ -871,6 +917,6 @@
   ],
   "ota": {
     "file": "ota/why2025-stable.bin",
-    "version": "v0.3.1-69-ga58648c"
+    "version": "v0.3.1-70-g60fc4af"
   }
 }

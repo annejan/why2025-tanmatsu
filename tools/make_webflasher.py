@@ -52,6 +52,7 @@ APPS = [  # (slug, title, binary, metadata folder)
      "apps/why-immich/metadata"),
     ("com.github.sebastius.mmbasic", "MMBasic", "apps/why-mmbasic/build/why2025/application.bin",
      "apps/why-mmbasic/metadata"),
+    ("com.github.sebastius.pc", "DOS", "apps/why-pc/build/why2025/application.bin", "apps/why-pc/metadata"),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata"),
     # AnneJan's game ports (apps/tanmatsu-*, clones that are not part of this repository)
@@ -110,7 +111,7 @@ CATEGORIES = {
     "com.github.sebastius.mediaccc": "Media", "com.github.sebastius.immich": "Media",
     "com.github.sebastius.mmbasic": "Programming", "com.annejan.tic80": "Programming",
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
-    "com.annejan.frotz": "Emulators",
+    "com.annejan.frotz": "Emulators", "com.github.sebastius.pc": "Emulators",
 }
 CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]
 
@@ -134,7 +135,8 @@ def load_gamedata():
     by_app = {}
     for p in json.loads(path.read_text()):
         by_app.setdefault(p["app"], []).append({k: p[k] for k in ("id", "title", "licence", "folder", "url",
-                                                                  "file", "size", "unpacked", "files")})
+                                                                  "file", "size", "unpacked", "files",
+                                                                  "required") if k in p})
     return by_app
 
 
@@ -226,7 +228,7 @@ def repository(apps):
                          "required": True})
         for d in a.get("data", []):
             data.append({"id": d["id"], "title": d["title"], "url": d["url"], "size": d["size"], "unpack_to": "",
-                         "folder": d["folder"], "licence": d["licence"]})
+                         "folder": d["folder"], "licence": d["licence"], **({"required": True} if d.get("required") else {})})
         if data:
             meta["gamedata"] = data  # read by the WHY2025 launcher's project page; other clients ignore it
         (v1 / "projects" / a["slug"]).write_text(json.dumps(meta))

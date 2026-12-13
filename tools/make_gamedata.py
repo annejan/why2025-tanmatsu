@@ -138,6 +138,33 @@ def drascula():
 
 
 # id: (app slug, title, licence note, files)
+PC = ROOT / "apps/why-pc"
+FREEDOS_TXT = b"""FreeDOS 1.4 for the DOS app (tiny386) on the WHY2025 badge
+
+C.IMG is FreeDOS 1.4 LiteUSB (https://download.freedos.org/1.4/FD14-LiteUSB.zip), changed by tab5-pc's
+tools/make_sdcard.py (https://github.com/yejun/tab5-pc, MIT) to start at the C:\\> prompt instead of the installer,
+with all of its packages installed. FreeDOS and its packages are free software, most under the GNU GPL; their
+sources are at https://www.freedos.org/ (the 1.4 BonusCD and https://www.ibiblio.org/pub/micro/pc-stuff/freedos/).
+tiny386.ini is the machine of the DOS app (apps/why-pc/sdcard).
+"""
+
+
+def freedos():
+    yield "pc/C.IMG", (PC / "tab5-pc/sdcard/C.IMG").read_bytes()
+    yield "pc/tiny386.ini", (PC / "sdcard/tiny386.ini").read_bytes()
+    yield "pc/FREEDOS.TXT", FREEDOS_TXT.replace(b"\n", b"\r\n")
+
+
+def pc_disk_d():
+    yield "pc/D.IMG", (PC / "tab5-pc/sdcard/D.IMG").read_bytes()
+
+
+# Optional per package: the path below /sd whose presence means "on the card", and whether the app needs it
+PACKAGE_EXTRA = {
+    "freedos": {"folder": "pc/C.IMG", "required": True},
+    "pc-disk-d": {"folder": "pc/D.IMG"},
+}
+
 PACKAGES = {
     "supaplex": ("com.annejan.supaplex", "Supaplex: the game's data (freeware)",
                  "Freeware, from OpenSupaplex's resources", supaplex),
@@ -164,6 +191,10 @@ PACKAGES = {
                     scummvm("gotfree.zip", "got")),
     "scummvm-griffon": ("com.annejan.scummvm", "The Griffon Legend", "Freeware (Syn9)",
                         scummvm("griffon-1.0.zip", "griffon")),
+    "freedos": ("com.github.sebastius.pc", "FreeDOS 1.4: the C: disk and the machine (needed)",
+                "FreeDOS: GNU GPL and other free licences, sources at freedos.org", freedos),
+    "pc-disk-d": ("com.github.sebastius.pc", "Empty D: disk for programs and games (504 MB on the card)",
+                  "Blank FAT16 disk with a speaker test (tab5-pc, MIT)", pc_disk_d),
 }
 
 
@@ -190,7 +221,7 @@ def build():
                                                                      if entries[0][0].startswith("scummvm/") else ""),
                       "url": RELEASE_URL + path.name, "file": path.name, "size": len(data),
                       "unpacked": sum(len(d) for _, d in entries), "files": len(entries),
-                      "sha256": hashlib.sha256(data).hexdigest()})
+                      "sha256": hashlib.sha256(data).hexdigest(), **PACKAGE_EXTRA.get(pid, {})})
         print(f"{path.name:28} {len(data) // 1024:8} KB  {len(entries):4} files  {title}")
     (OUT / "gamedata.json").write_text(json.dumps(index, indent=2) + "\n")
     return index
