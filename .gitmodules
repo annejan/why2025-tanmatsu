@@ -27,3 +27,12 @@
 [submodule "apps/tanmatsu-tiberiandawn"]
 	path = apps/tanmatsu-tiberiandawn
 	url = https://github.com/sebastius/tanmatsu-tiberiandawn.git
+[submodule "apps/why-omf/openomf"]
+	path = apps/why-omf/openomf
+	url = https://github.com/sebastius/openomf.git
+[submodule "apps/why-omf/components/libxmp/libxmp"]
+	path = apps/why-omf/components/libxmp/libxmp
+	url = https://github.com/libxmp/libxmp.git
+[submodule "apps/why-omf/components/enet/enet"]
+	path = apps/why-omf/components/enet/enet
+	url = https://github.com/lsalzman/enet.git

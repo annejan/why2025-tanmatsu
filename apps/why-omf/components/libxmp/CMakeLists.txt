@@ -1,0 +1,15 @@
+# libxmp (MIT, libxmp/README), the full player: OpenOMF's music is in Epic MegaGames' PSM format (masi_load.c),
+# which the "lite" player of the MOD Player does not have.
+set(X ${CMAKE_CURRENT_LIST_DIR}/libxmp)
+if(NOT EXISTS ${X}/src/player.c)
+    message(FATAL_ERROR "libxmp is missing. Run: git submodule update --init apps/why-omf/components/libxmp/libxmp")
+endif()
+include(${X}/cmake/libxmp-sources.cmake)
+set(xmp_srcs)
+foreach(f ${LIBXMP_SRC_LIST} ${LIBXMP_SRC_LIST_PROWIZARD} ${LIBXMP_SRC_LIST_DEPACKERS})
+    list(APPEND xmp_srcs ${X}/${f})
+endforeach()
+idf_component_register(SRCS ${xmp_srcs} INCLUDE_DIRS libxmp/include)
+target_compile_definitions(${COMPONENT_LIB} PUBLIC LIBXMP_STATIC)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE _REENTRANT HAVE_POWF=1)
+target_compile_options(${COMPONENT_LIB} PRIVATE -w -O2)
