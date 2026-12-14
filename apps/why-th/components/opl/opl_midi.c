@@ -112,6 +112,10 @@ static void write_pitch(int v, bool key) {
     opl_chip_write(base + 0xb0 + c, vo->b0);
 }
 
+// Every voice 6 dB (8 steps of 0.75 dB) quieter than the bank says, and opl_chip_render 6 dB louder after the
+// chip: at full level, the loudest chords of CANDY and FORTUNE went past the chip's 16-bit output and clipped.
+#define HEADROOM 8
+
 static int level_of(int tl_reg, int extra) {
     int tl = (tl_reg & 0x3f) + extra;
     return (tl_reg & 0xc0) | (tl > 63 ? 63 : tl);
@@ -123,7 +127,7 @@ static void write_level(int v) {
     channel_t      *ch = &channels[vo->channel];
     const timbre_t *t  = vo->timbre;
     int             c = chan_of(v), base = reg_base(v), mod = base + op_offset[c], car = mod + 3;
-    int             extra = atten[vo->velocity] + atten[ch->volume] + atten[ch->expression];
+    int             extra = HEADROOM + atten[vo->velocity] + atten[ch->volume] + atten[ch->expression];
     bool            additive = t->reg[5] & 1;
     opl_chip_write(car + 0x40, level_of(t->reg[7], extra));
     opl_chip_write(mod + 0x40, additive ? level_of(t->reg[1], extra) : t->reg[1]);

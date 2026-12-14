@@ -139,7 +139,8 @@ extern "C" void opl_chip_render(int32_t* stereo, int frames, int gain) {
       l = cur_l;
       r = cur_r;
     }
-    stereo[2 * f] += (l * gain) >> 7;
-    stereo[2 * f + 1] += (r * gain) >> 7;
+    // gain / 128, and 6 dB (x 2) for the headroom that opl_midi.c leaves in the chip.
+    stereo[2 * f] += (l * gain) >> 6;
+    stereo[2 * f + 1] += (r * gain) >> 6;
   }
 }

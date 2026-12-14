@@ -1,5 +1,5 @@
 // Host test of the music path: XMI (CorsixTH's xmi2mid) -> MIDI -> OPL3 (components/opl) -> WAV, timed.
-//   opl_render <SAMPLE.AD> <song.XMI> <out.wav> [rate]
+//   opl_render <SAMPLE.AD> <song.XMI> <out.wav> [rate] [gain: 128 full, 64 as the game's default music volume]
 // SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
 // SPDX-License-Identifier: MIT
 #include <chrono>
@@ -26,8 +26,9 @@ static void put32(FILE* f, uint32_t v) { std::fwrite(&v, 4, 1, f); }
 static void put16(FILE* f, uint16_t v) { std::fwrite(&v, 2, 1, f); }
 
 int main(int argc, char** argv) {
-  if (argc < 4) { std::fprintf(stderr, "opl_render SAMPLE.AD song.XMI out.wav [rate]\n"); return 2; }
+  if (argc < 4) { std::fprintf(stderr, "opl_render SAMPLE.AD song.XMI out.wav [rate] [gain]\n"); return 2; }
   int rate = argc > 4 ? std::atoi(argv[4]) : 22050;
+  int gain = argc > 5 ? std::atoi(argv[5]) : 128;
   auto bank = slurp(argv[1]);
   if (!opl_midi_load_bank(bank.data(), bank.size())) { std::fprintf(stderr, "bad bank\n"); return 1; }
   auto xmi = slurp(argv[2]);
@@ -56,7 +57,7 @@ int main(int argc, char** argv) {
   int tail = rate * 2;  // two seconds after the end
   while ((more || tail > 0) && pcm.size() < (size_t)rate * 2 * 600) {
     std::memset(acc, 0, sizeof(acc));
-    more = midi_file_render(mf, acc, 256, rate, 128) && more;
+    more = midi_file_render(mf, acc, 256, rate, gain) && more;
     if (!more) tail -= 256;
     for (int i = 0; i < 512; i++) pcm.push_back((int16_t)(acc[i] > 32767 ? 32767 : acc[i] < -32768 ? -32768 : acc[i]));
   }
