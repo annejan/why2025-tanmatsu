@@ -46,6 +46,10 @@ __pycache__/
 /apps/why-pc/sdkconfig_*
 !/apps/why-omf/
 /apps/why-omf/sdkconfig_*
+!/apps/why-th/
+/apps/why-th/sdkconfig_*
+/apps/why-th/build/
+/apps/why-th/host/build/
 !/apps/tanmatsu-port-kit
 /apps/why-sshterm/third_party/
 

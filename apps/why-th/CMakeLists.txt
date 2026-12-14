@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+# USB mice and keyboards: the port kit's tpk_badge_hid (submodule apps/tanmatsu-port-kit; Unlicense OR CC0 / MIT)
+set(EXTRA_COMPONENT_DIRS ${CMAKE_CURRENT_LIST_DIR}/../tanmatsu-port-kit/components/tpk_badge_hid)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(application)

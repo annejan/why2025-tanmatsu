@@ -36,3 +36,16 @@
 [submodule "apps/why-omf/components/enet/enet"]
 	path = apps/why-omf/components/enet/enet
 	url = https://github.com/lsalzman/enet.git
+[submodule "apps/why-th/components/lua/lua"]
+	path = apps/why-th/components/lua/lua
+	url = https://github.com/lua/lua.git
+[submodule "apps/why-th/components/lpeg/lpeg"]
+	path = apps/why-th/components/lpeg/lpeg
+	url = https://github.com/roberto-ieru/LPeg.git
+[submodule "apps/why-th/components/lfs/luafilesystem"]
+	path = apps/why-th/components/lfs/luafilesystem
+	url = https://github.com/lunarmodules/luafilesystem.git
+[submodule "apps/why-th/corsixth"]
+	path = apps/why-th/corsixth
+	url = https://github.com/sebastius/CorsixTH.git
+	branch = why2025

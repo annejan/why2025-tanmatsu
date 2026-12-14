@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -86,7 +87,8 @@ def main(host, slugs, data=None):
             dest = OUT / "data" / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             os.link(p.resolve(), dest)
-            lines.append(f"http://{host}:{PORT}/data/{rel} /{rel}")
+            q = urllib.parse.quote(rel)  # a space would end the line's URL or path; SD Fetch decodes %XX
+            lines.append(f"http://{host}:{PORT}/data/{q} /{q}")
         print(f"data: {len(files)} files from {data}")
 
     if FETCH in staged:

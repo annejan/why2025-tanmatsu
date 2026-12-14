@@ -5,6 +5,7 @@
 // reports is done, one with another size is skipped and shown as a conflict. A download goes to "<path>.part"
 // first and gets its name when it is complete; when the connection breaks, the app tries again (up to 10 times) and
 // goes on from the .part file with an HTTP Range request, also in a later run. Missing folders are made.
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,6 +47,21 @@ static int    item_count;
 
 static const char* status_text(void) { return net_status(); }
 
+// %XX in a path on the card -> the byte, in place.
+static void percent_decode(char* s) {
+    char* o = s;
+    for (char* p = s; *p; p++) {
+        if (p[0] == '%' && isxdigit((unsigned char)p[1]) && isxdigit((unsigned char)p[2])) {
+            char hex[3] = {p[1], p[2], 0};
+            *o++        = (char)strtol(hex, NULL, 16);
+            p += 2;
+        } else {
+            *o++ = *p;
+        }
+    }
+    *o = 0;
+}
+
 static bool load_list(void) {
     FILE* f = fopen(LIST_PATH, "r");
     if (!f) return false;
@@ -61,6 +77,7 @@ static bool load_list(void) {
         char* url  = strtok(line, " \t\r\n");
         char* path = url ? strtok(NULL, " \t\r\n") : NULL;
         if (!url || !path) continue;
+        percent_decode(path);  // a space in a name is written %20
         char full[256];
         if (strncmp(path, "/sd/", 4) == 0) {
             snprintf(full, sizeof(full), "%s", path);
