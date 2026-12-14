@@ -46,7 +46,7 @@ static uint16_t                *fb[2];
 static int                      fb_back;
 static int                      fb_geometry[2];
 static int                      geometry = 1;
-static ppa_client_handle_t      ppa_srm, ppa_fill;
+static ppa_client_handle_t      ppa_srm, ppa_fill, ppa_fill_game;  // the last: the game task's own
 static ppa_srm_rotation_angle_t rotation = PPA_SRM_ROTATION_ANGLE_0;
 static TaskHandle_t             present_task;
 // Three game frames: the one the PPA scales (shown), the newest finished one (pending, -1: none) and the one
@@ -239,6 +239,18 @@ uint16_t *th_soft_frame_begin(int width, int height, int *stride) {
     return pics[i];
 }
 
+int th_soft_frame_clear(void) {
+    if (pic_writing < 0) return 0;
+    ppa_fill_oper_config_t f = {
+        .out          = {.buffer = pics[pic_writing], .buffer_size = ((size_t)pic_w * pic_h * 2 + 63) & ~(size_t)63,
+                         .pic_w = pic_w, .pic_h = pic_h, .fill_cm = PPA_FILL_COLOR_MODE_RGB565},
+        .fill_block_w = pic_w,
+        .fill_block_h = pic_h,
+        .mode         = PPA_TRANS_MODE_BLOCKING,
+    };
+    return ppa_do_fill(ppa_fill_game, &f) == ESP_OK;
+}
+
 void th_soft_frame_end(void) {
     xSemaphoreTake(pic_lock, portMAX_DELAY);
     pic_pending = pic_writing;  // a frame not shown yet is dropped: the newest wins
@@ -270,7 +282,8 @@ static bool display_init(void) {
     fb_back = 1;  // the panel shows fb[0] first
     ppa_client_config_t pc = {.oper_type = PPA_OPERATION_SRM, .max_pending_trans_num = 1};
     ppa_client_config_t fc = {.oper_type = PPA_OPERATION_FILL, .max_pending_trans_num = 1};
-    if (ppa_register_client(&pc, &ppa_srm) != ESP_OK || ppa_register_client(&fc, &ppa_fill) != ESP_OK) {
+    if (ppa_register_client(&pc, &ppa_srm) != ESP_OK || ppa_register_client(&fc, &ppa_fill) != ESP_OK ||
+        ppa_register_client(&fc, &ppa_fill_game) != ESP_OK) {
         ESP_LOGE(TAG, "no PPA");
         return false;
     }
@@ -508,6 +521,10 @@ static void usb_mouse_poll(void) {
     }
 }
 
+#ifdef TH_PROFILE
+#include "tpk_profiler.h"
+#endif
+
 #ifdef TH_AUTOTEST
 // Testing without hands: the clicks of the host test (close the music notice, Campaign, Start), from the
 // first frame on.
@@ -518,9 +535,21 @@ static void autotest(void) {
     } clicks[] = {{3000, 465, 268}, {4000, 320, 50}, {5500, 250, 250}};
     static uint32_t t0;
     static int      next;
-    if (!pic_w || next >= 3) return;
+    if (!pic_w) return;
     uint32_t now = thsdl_platform_ticks();
     if (!t0) t0 = now;
+#ifdef TH_PROFILE
+    if (next == 3 && now - t0 > 15000) {  // the level runs: 30 s of it
+        tpk_profiler_start(xTaskGetCurrentTaskHandle(), 0);
+        ESP_LOGI(TAG, "profiler on");
+        next = 4;
+    } else if (next == 4 && now - t0 > 45000) {
+        tpk_profiler_stop("/sd/th/profile.bin");
+        ESP_LOGI(TAG, "profile written to /sd/th/profile.bin");
+        next = 5;
+    }
+#endif
+    if (next >= 3) return;
     if (now - t0 < clicks[next].ms) return;
     ptr_x = clicks[next].x;
     ptr_y = clicks[next].y;

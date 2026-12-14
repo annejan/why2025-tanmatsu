@@ -44,7 +44,7 @@ static void *lua_alloc(void *ud, void *ptr, size_t osize, size_t nsize) {
 
 lua_State *__wrap_luaL_newstate(void) {
     lua_State *L = lua_newstate(lua_alloc, NULL);
-    if (L) lua_gc(L, LUA_GCINC, 110, 400, 0);
+    if (L) lua_gc(L, LUA_GCINC, 125, 400, 0);
     return L;
 }
 

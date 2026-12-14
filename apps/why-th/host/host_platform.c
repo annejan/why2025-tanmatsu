@@ -271,3 +271,4 @@ int  th_soft_cursor_supported(void) { return 0; }
 void th_soft_cursor_set(const uint16_t *px, const uint8_t *alpha, int w, int h, int hx, int hy) {
     (void)px, (void)alpha, (void)w, (void)h, (void)hx, (void)hy;
 }
+int th_soft_frame_clear(void) { return 0; }
