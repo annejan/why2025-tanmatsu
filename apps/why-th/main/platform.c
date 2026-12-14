@@ -522,34 +522,37 @@ static void usb_mouse_poll(void) {
 }
 
 #ifdef TH_PROFILE
+#include "luaprof.h"
 #include "tpk_profiler.h"
 #endif
 
 #ifdef TH_AUTOTEST
-// Testing without hands: the clicks of the host test (close the music notice, Campaign, Start), from the
-// first frame on.
+// Testing without hands: close the music notice, Campaign, Start, close the welcome; from the first frame on.
 static void autotest(void) {
     static const struct {
         uint32_t ms;
         int      x, y;
-    } clicks[] = {{3000, 465, 268}, {4000, 320, 50}, {5500, 250, 250}};
+    } clicks[] = {{3000, 465, 268}, {4000, 320, 50}, {5500, 250, 250}, {20000, 465, 316}};  // ..., close the welcome
+    enum { N = sizeof(clicks) / sizeof(clicks[0]) };
     static uint32_t t0;
     static int      next;
     if (!pic_w) return;
     uint32_t now = thsdl_platform_ticks();
     if (!t0) t0 = now;
 #ifdef TH_PROFILE
-    if (next == 3 && now - t0 > 15000) {  // the level runs: 30 s of it
+    if (next == N && now - t0 > 30000) {  // the level runs: 30 s of it
         tpk_profiler_start(xTaskGetCurrentTaskHandle(), 0);
+        luaprof_start();
         ESP_LOGI(TAG, "profiler on");
-        next = 4;
-    } else if (next == 4 && now - t0 > 45000) {
+        next = N + 1;
+    } else if (next == N + 1 && now - t0 > 60000) {
         tpk_profiler_stop("/sd/th/profile.bin");
+        luaprof_stop("/sd/th/luaprof.txt");
         ESP_LOGI(TAG, "profile written to /sd/th/profile.bin");
-        next = 5;
+        next = N + 2;
     }
 #endif
-    if (next >= 3) return;
+    if (next >= N) return;
     if (now - t0 < clicks[next].ms) return;
     ptr_x = clicks[next].x;
     ptr_y = clicks[next].y;
