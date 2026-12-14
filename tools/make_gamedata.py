@@ -44,6 +44,8 @@ SOURCES = {
                  "3ae7d5558943e9721f3e4b273c8a7faec1a03a604e1ae4ee1cde472c21cb24ac"),
     "zork3.z3": ("https://raw.githubusercontent.com/historicalsource/zork3/master/COMPILED/zork3.z3",
                  "b637a242865d059890184164ce8dec28554cc80901dcbf26c740b2d1ed0d4eb8"),
+    "openomf-assets.zip": ("https://www.omf2097.com/pub/files/omf/openomf-assets.zip",
+                           "de472c786adf9e618bf4b71a5f2cb85bb0b090f27da2b3008f305453a8dea67d"),
     "zork-LICENSE": ("https://raw.githubusercontent.com/historicalsource/zork1/master/LICENSE",
                      "98a96c38494df4963951e32b81ec4effebe4c8a812ab8d9e7d185d59e86fe2fc"),
     "bass-cd-1.2.zip": (SVM + "Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip",
@@ -124,6 +126,15 @@ def zork():
     yield "frotz/ZORK-LICENSE.txt", source("zork-LICENSE")
 
 
+def omf():
+    """One Must Fall 2097: the freeware game files as the OpenOMF project distributes them, with OpenOMF's own
+    openomf.bk and language files (MIT; made with OpenOMF's languagetool, in apps/why-omf/resources)."""
+    yield from from_zip("openomf-assets.zip", "omf/resources", strip="OMF2097/")
+    yield "omf/resources/openomf.bk", (ROOT / "apps/why-omf/openomf/resources/openomf.bk").read_bytes()
+    for f in sorted((ROOT / "apps/why-omf/resources").iterdir()):
+        yield f"omf/resources/{f.name}", f.read_bytes()
+
+
 def scummvm(name, folder, strip="", extra=()):
     def make():
         yield from from_zip(name, f"scummvm/{folder}", strip=strip)
@@ -191,6 +202,8 @@ PACKAGES = {
                     scummvm("gotfree.zip", "got")),
     "scummvm-griffon": ("com.annejan.scummvm", "The Griffon Legend", "Freeware (Syn9)",
                         scummvm("griffon-1.0.zip", "griffon")),
+    "omf": ("com.github.sebastius.omf", "One Must Fall 2097: the game's data (freeware)",
+            "Freeware (Diversions Entertainment, 1999), as distributed by the OpenOMF project; OpenOMF files MIT", omf),
     "freedos": ("com.github.sebastius.pc", "FreeDOS 1.4: the C: disk and the machine (needed)",
                 "FreeDOS: GNU GPL and other free licences, sources at freedos.org", freedos),
     "pc-disk-d": ("com.github.sebastius.pc", "Empty D: disk for programs and games (504 MB on the card)",

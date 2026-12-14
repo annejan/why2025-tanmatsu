@@ -7,10 +7,11 @@ renderer and a software mixer for platforms without OpenGL and SDL.
 
 ## Game data
 
-The game's files (`openomf-assets.zip` from [omf2097.com](https://www.omf2097.com/pub/files/omf/openomf-assets.zip))
-go into `/sd/omf/resources`, together with OpenOMF's own `openomf.bk` (from `openomf/resources`) and the language
-files `ENGLISH.DAT2`, `GERMAN.DAT2`, `DANISH.LNG` and `DANISH.LNG2` (made from `openomf/resources/*.TXT` with
-OpenOMF's `languagetool`). Settings, saves and the log are written to `/sd/omf`.
+Everything goes into `/sd/omf/resources`. The web flasher and the launcher's app store offer it as one download
+("One Must Fall 2097: the game's data"). By hand: the files of `openomf-assets.zip` from
+[omf2097.com](https://www.omf2097.com/pub/files/omf/openomf-assets.zip) (the `OMF2097` folder's contents), OpenOMF's
+own `openomf/resources/openomf.bk`, and the language files in `resources/` here (made from
+`openomf/resources/*.TXT` with OpenOMF's `languagetool`). Settings, saves and the log are written to `/sd/omf`.
 
 ## Keys
 

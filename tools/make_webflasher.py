@@ -55,6 +55,8 @@ APPS = [  # (slug, title, binary, metadata folder)
     ("com.github.sebastius.pc", "DOS", "apps/why-pc/build/why2025/application.bin", "apps/why-pc/metadata"),
     ("com.github.sebastius.tiberiandawn", "Tiberian Dawn", "apps/tanmatsu-tiberiandawn/build/why2025-release/application.bin",
      "apps/tanmatsu-tiberiandawn/metadata"),
+    ("com.github.sebastius.omf", "One Must Fall 2097", "apps/why-omf/build/why2025/application.bin",
+     "apps/why-omf/metadata"),
     ("com.annejan.supaplex", "Supaplex", "apps/tanmatsu-supaplex/build/why2025/application.bin",
      "apps/tanmatsu-supaplex/metadata"),
     # AnneJan's game ports (apps/tanmatsu-*, clones that are not part of this repository)
@@ -114,7 +116,7 @@ CATEGORIES = {
     "com.github.sebastius.mmbasic": "Programming", "com.annejan.tic80": "Programming",
     "com.annejan.snes": "Emulators", "com.annejan.amiga": "Emulators", "com.annejan.scummvm": "Emulators",
     "com.annejan.frotz": "Emulators", "com.github.sebastius.pc": "Emulators",
-    "com.github.sebastius.tiberiandawn": "Games",
+    "com.github.sebastius.tiberiandawn": "Games", "com.github.sebastius.omf": "Games",
 }
 CATEGORY_ORDER = ["Games", "Emulators", "Programming", "Media", "Internet", "Events", "Tools"]
 
