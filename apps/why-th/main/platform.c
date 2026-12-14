@@ -22,6 +22,7 @@
 #include "bsp/power.h"
 #include "driver/i2s_common.h"
 #include "driver/ppa.h"
+#include "esp_async_memcpy.h"
 #include "esp_heap_caps.h"
 #include "esp_lcd_mipi_dsi.h"
 #include "esp_log.h"
@@ -239,6 +240,81 @@ uint16_t *th_soft_frame_begin(int width, int height, int *stride) {
     return pics[i];
 }
 
+// The game draws its frame in bands of 16 rows in internal RAM (fast to read, blend and write). The PPA copies a
+// finished band into the frame in PSRAM with DMA (async memcpy on the AXI GDMA: the PPA is busy scaling frames for
+// the panel) while the game draws the next one in the other buffer. Without the
+// memory it draws straight into the frame.
+#define BAND_ROWS 16
+static uint16_t           *band_buf[2];
+static int                 band_width, band_next;
+static async_memcpy_handle_t band_dma;
+static SemaphoreHandle_t   band_done_sem;
+static int                 band_pending;  // copies started and not yet seen done
+
+static bool IRAM_ATTR band_copied(async_memcpy_handle_t mcp, async_memcpy_event_t *event, void *arg) {
+    (void)mcp, (void)event, (void)arg;
+    BaseType_t woken = pdFALSE;
+    xSemaphoreGiveFromISR(band_done_sem, &woken);
+    return woken == pdTRUE;
+}
+
+static void band_wait(int max_pending) {
+    while (band_pending > max_pending) {
+        xSemaphoreTake(band_done_sem, portMAX_DELAY);
+        band_pending--;
+    }
+}
+
+uint16_t *th_soft_band_buffer(int width, int *rows) {
+    static bool warned;
+    if (!band_dma) {
+        async_memcpy_config_t c = ASYNC_MEMCPY_DEFAULT_CONFIG();
+        c.backlog               = 4;
+        c.dma_burst_size        = 64;
+        band_done_sem           = xSemaphoreCreateCounting(4, 0);
+        if (!band_done_sem || esp_async_memcpy_install_gdma_axi(&c, &band_dma) != ESP_OK) {
+            band_dma = NULL;
+            if (!warned) ESP_LOGW(TAG, "no DMA for drawing in bands");
+            warned = true;
+            return NULL;
+        }
+    }
+    if (!band_buf[0] || band_width != width) {
+        for (int i = 0; i < 2; i++) {
+            heap_caps_free(band_buf[i]);
+            band_buf[i] = heap_caps_aligned_alloc(64, (size_t)width * BAND_ROWS * 2,
+                                                  MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+        }
+        band_width = width;
+        if (!band_buf[0] || !band_buf[1]) {
+            if (!warned) ESP_LOGW(TAG, "no internal RAM for drawing in bands");
+            warned = true;
+            heap_caps_free(band_buf[0]);
+            heap_caps_free(band_buf[1]);
+            band_buf[0] = band_buf[1] = NULL;
+            return NULL;
+        }
+        ESP_LOGI(TAG, "drawing in bands of %d rows", BAND_ROWS);
+    }
+    band_wait(0);
+    band_next = 0;
+    *rows     = BAND_ROWS;
+    return band_buf[0];
+}
+
+uint16_t *th_soft_band_done(uint16_t *band, int y0, int rows) {
+    uint16_t *dst = pics[pic_writing] + (size_t)y0 * pic_w;
+    size_t    n   = (size_t)rows * band_width * 2;
+    if (esp_async_memcpy(band_dma, dst, band, n, band_copied, NULL) == ESP_OK) {
+        band_pending++;
+    } else {  // copy it ourselves
+        memcpy(dst, band, n);
+    }
+    band_next ^= 1;
+    band_wait(1);  // the other buffer's copy must be done before it is drawn in again
+    return band_buf[band_next];
+}
+
 int th_soft_frame_clear(void) {
     if (pic_writing < 0) return 0;
     ppa_fill_oper_config_t f = {
@@ -252,6 +328,7 @@ int th_soft_frame_clear(void) {
 }
 
 void th_soft_frame_end(void) {
+    band_wait(0);  // every band is in the frame
     xSemaphoreTake(pic_lock, portMAX_DELAY);
     pic_pending = pic_writing;  // a frame not shown yet is dropped: the newest wins
     pic_writing = -1;

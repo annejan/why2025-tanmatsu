@@ -272,3 +272,23 @@ void th_soft_cursor_set(const uint16_t *px, const uint8_t *alpha, int w, int h, 
     (void)px, (void)alpha, (void)w, (void)h, (void)hx, (void)hy;
 }
 int th_soft_frame_clear(void) { return 0; }
+
+// Drawing in bands, as on the badge (TH_BANDS=0: straight into the frame), so the host test checks it.
+uint16_t *th_soft_band_buffer(int width, int *rows) {
+    static uint16_t *buf;
+    static int       buf_width;
+    const char      *e = getenv("TH_BANDS");
+    if (e && !strcmp(e, "0")) return NULL;
+    if (!buf || buf_width != width) {
+        free(buf);
+        buf       = malloc((size_t)width * 32 * 2);
+        buf_width = width;
+    }
+    *rows = 32;
+    return buf;
+}
+
+uint16_t *th_soft_band_done(uint16_t *band, int y0, int rows) {
+    memcpy(frame + (size_t)y0 * frame_w, band, (size_t)rows * frame_w * 2);
+    return band;
+}

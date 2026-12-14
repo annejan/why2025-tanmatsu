@@ -44,6 +44,8 @@ gaat over de PSRAM-bus.
 | Samen | level met welkomstvenster 6,8 -> 8,7 fps |
 | Lua-GC `pause` 110% -> 125% (geluidscache 4 -> 2 MB voor de ruimte) | 8,7 -> 9,3 fps |
 | Aanwijzer apart getekend door de presenteertaak (60 Hz, los van het spel) | muis vloeiend, ook bij lage fps |
+| Tekenen in stroken: opdrachten opnemen, per strook afspelen in intern RAM, strook met `memcpy` naar het beeld (1 buffer van 32 rijen) | lopend spel 12 -> 13,9 fps; `memcpy` naar PSRAM kost dan 9% |
+| Zelfde, strook naar het beeld met DMA (`esp_async_memcpy`, AXI-GDMA) terwijl de volgende strook in een tweede buffer getekend wordt (2 x 16 rijen, 40 KB) | lopend spel 13,9 -> ~15,5 fps, met venster 9,3 -> ~12, hoofdmenu 11 -> ~19 |
 
 ## Geprobeerd: werkt niet / niet doen
 | Wat | Waarom |
@@ -52,12 +54,11 @@ gaat over de PSRAM-bus.
 | LuaJIT | Bestaat niet voor 32-bits RISC-V. |
 | Het originele `HOSPITAL.EXE` in why-pc (tiny386) | Emulatie van een 386 haalt geen Pentium; waarschijnlijk trager dan CorsixTH. Niet geprobeerd. |
 | `setPosition` van de cursor als warp behandelen | Eindeloze lus (warp -> beweging -> setPosition): het spel tekende nooit meer. |
+| Stroken naar het beeld kopiëren met de PPA (niet-blokkerend) | 6 fps: elke strook wacht achter het schalen van het vorige beeld voor het scherm (zelfde PPA). AXI-GDMA gebruiken. |
 
 ## Plannen
-1. **Tekenen in stroken in intern RAM** (grootste verwachte winst). Tekenopdrachten van een beeld opslaan en daarna
-   per strook van ~640x25 pixels (32 KB) in intern RAM uitvoeren, met de strook als clip. Een klare strook gaat in
-   één keer naar PSRAM (of direct naar de PPA). Lezen, mengen en schrijven van het beeld gebeurt dan in snel
-   geheugen. Krap: ~95 KB intern RAM vrij.
+1. **Tekenen in stroken: gedaan** (zie boven). Nog te proberen: grotere stroken (minder overhead per strook) als er
+   intern RAM vrijkomt; de sprites zelf staan nog in PSRAM (het lezen ervan is nu de grootste tekenpost).
 2. **Informatievensters**: met een venster open (bijvoorbeeld het welkomstvenster) zakt het van ~12 naar ~9 fps.
    Het venster tekent elk beeld zijn tekst opnieuw. De tekst één keer naar een bitmap tekenen en die hergebruiken.
 3. **Warmtesimulatie** (~10%): `thermal_neighbour` per tegel en per buur; de grenscontrole en de takken kunnen
